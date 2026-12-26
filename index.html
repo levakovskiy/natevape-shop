@@ -220,24 +220,47 @@ return Array.isArray(v) ? v : new Array();
 } catch (e) { return new Array(); }
 }
  const tg = window.Telegram && window.Telegram.WebApp;
-  let cid = localStorage.getItem("nv_cid") || ("G-" + Math.floor(1000 + Math.random() * 9000));
-  let isTgLinked = false;
+  let cid = localStorage.getItem("nv_cid") || "";
+  if (cid && !cid.startsWith("TG-") && !cid.startsWith("G-")) {
+    cid = "";
+    localStorage.removeItem("nv_cid");
+  }
+  let isTgLinked = cid.startsWith("TG-");
   let uName = "Гость NateVape", uAv = "NV", uPhoto = "";
 
+  function getTgUser() {
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      return tg.initDataUnsafe.user;
+    }
+    try {
+      const hash = window.location.hash.slice(1);
+      const params = new URLSearchParams(hash);
+      const raw = params.get("tgWebAppData");
+      if (raw) {
+        const inner = new URLSearchParams(raw);
+        const uStr = inner.get("user");
+        if (uStr) return JSON.parse(uStr);
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function syncTgUser() {
-    if (!tg) return;
-    tg.ready();
-    tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor("#020308");
-    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#020308");
+    }
+    const u = getTgUser();
     if (u && u.id) {
-      cid = String(u.id);
+      cid = "TG-" + String(u.id);
       isTgLinked = true;
       localStorage.setItem("nv_cid", cid);
       uName = u.first_name + (u.last_name ? " " + u.last_name : "");
       uAv = u.first_name.slice(0, 2).toUpperCase();
       if (u.photo_url) uPhoto = u.photo_url;
-    } else if (!localStorage.getItem("nv_cid")) {
+    } else if (!cid) {
+      cid = "G-" + Math.floor(1000 + Math.random() * 9000);
       localStorage.setItem("nv_cid", cid);
     }
   }
@@ -859,11 +882,11 @@ const cntKey = "nv_cnt_" + cid;
 if (tg) tg.sendData(JSON.stringify({ method: method, address: det, items: its, total: tot }));
 else { msg("Заказ успешно оформлен!"); cart = {}; comm.value = ""; updBdg(); renderCart(); }
 }
-function renderHist() {
-  syncTgUser();
-  un.textContent = uName;
-  idB.textContent = (isTgLinked ? "TG ID: " : "ID: #") + cid;
-  const cnt = Number(localStorage.getItem("nv_cnt_" + cid) || "0");
+ function renderHist() {
+    syncTgUser();
+    un.textContent = uName;
+    idB.textContent = isTgLinked ? ("ID: " + cid.replace("TG-", "")) : ("Гость #" + cid.replace("G-", ""));
+    const cnt = Number(localStorage.getItem("nv_cnt_" + cid) || "0");
   if (cnt >= 10) {
     lName.textContent = "Статус: Постоянный гость";
     lHint.textContent = "Максимальный уровень";
