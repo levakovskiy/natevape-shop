@@ -29,7 +29,8 @@
   const st = document.createElement("style");
   st.textContent = "*{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',sans-serif;-webkit-tap-highlight-color:transparent}" +
     "body{background:#020308;color:#e2e8f0;padding-bottom:85px;min-height:100vh;overflow-x:hidden;position:relative}" +
-    ".amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}" +
+   ".amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:radial-gradient(circle at 50% 0%,#0f296e 0%,#060d24 45%,#02040a 100%)}" +
+".bg-art{position:absolute;inset:0;width:100%;height:100%;opacity:0.45}" +
     ".orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.24;animation:orbF 12s infinite alternate ease-in-out}" +
     ".o1{width:260px;height:260px;background:#1d4ed8;top:-60px;left:-50px}" +
     ".o2{width:300px;height:300px;background:#1e3a8a;bottom:8%;right:-80px;animation-delay:-4s}" +
@@ -109,32 +110,104 @@ function svg(t, a) {
   if (a) Object.entries(a).forEach(function(p) { n.setAttribute(p.at(0), p.at(1)); });
   return n;
 }
-function icon(cat) {
-const s = svg("svg", { viewBox: "0 0 100 100", fill: "none", stroke: "#60a5fa", "stroke-width": "2.4", "stroke-linecap": "round" });
-if (cat === "Жидкости") {
-s.appendChild(svg("rect", { x: "34", y: "40", width: "32", height: "48", rx: "6", fill: "#08122b" }));
-s.appendChild(svg("rect", { x: "42", y: "28", width: "16", height: "12", fill: "#1d4ed8" }));
-s.appendChild(svg("path", { d: "M48 28l2-12 2 12" }));
-} else if (cat === "Одноразки") {
-s.appendChild(svg("rect", { x: "32", y: "26", width: "36", height: "60", rx: "10", fill: "#08122b" }));
-s.appendChild(svg("path", { d: "M48 26V14h10v12", fill: "#1d4ed8" }));
-s.appendChild(svg("circle", { cx: "50", cy: "76", r: "3", fill: "#60a5fa" }));
-} else if (cat === "POD-системы") {
-s.appendChild(svg("rect", { x: "38", y: "34", width: "24", height: "54", rx: "5", fill: "#08122b" }));
-s.appendChild(svg("path", { d: "M40 34l4-18h12l4 18", fill: "#1d4ed8" }));
-s.appendChild(svg("circle", { cx: "50", cy: "52", r: "4", fill: "#60a5fa" }));
-} else if (cat === "Картриджи") {
-s.appendChild(svg("rect", { x: "34", y: "42", width: "32", height: "38", rx: "5", fill: "#08122b" }));
-s.appendChild(svg("path", { d: "M38 42l5-22h14l5 22", fill: "#1d4ed8" }));
-} else if (cat === "Испарители") {
-s.appendChild(svg("rect", { x: "36", y: "22", width: "28", height: "56", rx: "3", fill: "#08122b" }));
-s.appendChild(svg("path", { d: "M42 38l16 24M58 38L42 62", stroke: "#3b82f6" }));
-} else {
-s.appendChild(svg("circle", { cx: "50", cy: "50", r: "32", fill: "#08122b" }));
-s.appendChild(svg("circle", { cx: "50", cy: "50", r: "20", stroke: "#3b82f6" }));
-}
-return s;
-}
+  function icon(cat) {
+    const s = svg("svg", { viewBox: "0 0 120 120", fill: "none" });
+    const defs = svg("defs");
+
+    function mkGrad(id, x1, y1, x2, y2, stops) {
+      const g = svg("linearGradient", { id: id, x1: x1, y1: y1, x2: x2, y2: y2 });
+      stops.forEach(function(st) {
+        g.appendChild(svg("stop", { offset: st.at(0), "stop-color": st.at(1), "stop-opacity": st.at(2) || "1" }));
+      });
+      defs.appendChild(g);
+    }
+
+    function mkRad(id, cx, cy, r, stops) {
+      const g = svg("radialGradient", { id: id, cx: cx, cy: cy, r: r });
+      stops.forEach(function(st) {
+        g.appendChild(svg("stop", { offset: st.at(0), "stop-color": st.at(1), "stop-opacity": st.at(2) || "1" }));
+      });
+      defs.appendChild(g);
+    }
+
+    mkRad("glow3d", "50%", "50%", "50%", new Array(
+      new Array("0%", "#3b82f6", "0.45"),
+      new Array("65%", "#1d4ed8", "0.14"),
+      new Array("100%", "#020308", "0")
+    ));
+    mkGrad("bodyDark", "0%", "0%", "100%", "100%", new Array(
+      new Array("0%", "#1e293b"),
+      new Array("45%", "#0b132b"),
+      new Array("100%", "#030712")
+    ));
+    mkGrad("neonMetal", "0%", "0%", "100%", "100%", new Array(
+      new Array("0%", "#93c5fd"),
+      new Array("45%", "#2563eb"),
+      new Array("100%", "#1e3a8a")
+    ));
+    mkGrad("glassShine", "0%", "0%", "100%", "0%", new Array(
+      new Array("0%", "#ffffff", "0.35"),
+      new Array("35%", "#60a5fa", "0.08"),
+      new Array("100%", "#ffffff", "0")
+    ));
+    mkGrad("liquidJuice", "0%", "0%", "0%", "100%", new Array(
+      new Array("0%", "#60a5fa"),
+      new Array("50%", "#2563eb"),
+      new Array("100%", "#172554")
+    ));
+
+    s.appendChild(defs);
+    s.appendChild(svg("ellipse", { cx: "60", cy: "102", rx: "28", ry: "6", fill: "url(#glow3d)" }));
+    s.appendChild(svg("circle", { cx: "60", cy: "58", r: "42", fill: "url(#glow3d)" }));
+
+    if (cat === "Жидкости") {
+      s.appendChild(svg("path", { d: "M56 14h8l3 18H53l3-18z", fill: "url(#neonMetal)" }));
+      s.appendChild(svg("rect", { x: "45", y: "31", width: "30", height: "11", rx: "3", fill: "url(#bodyDark)", stroke: "#3b82f6", "stroke-width": "1.2" }));
+      s.appendChild(svg("rect", { x: "38", y: "41", width: "44", height: "56", rx: "10", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
+      s.appendChild(svg("rect", { x: "42", y: "52", width: "36", height: "40", rx: "7", fill: "url(#liquidJuice)" }));
+      s.appendChild(svg("path", { d: "M60 60c-5 7-8 11-8 15a8 8 0 0 0 16 0c0-4-3-8-8-15z", fill: "#dbeafe", opacity: "0.9" }));
+      s.appendChild(svg("rect", { x: "42", y: "44", width: "10", height: "49", rx: "5", fill: "url(#glassShine)" }));
+    } else if (cat === "Одноразки") {
+      s.appendChild(svg("path", { d: "M64 14h10c3 0 5 2 5 5v13H59V19c0-3 2-5 5-5z", fill: "url(#neonMetal)" }));
+      s.appendChild(svg("rect", { x: "37", y: "30", width: "46", height: "68", rx: "14", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
+      s.appendChild(svg("rect", { x: "44", y: "39", width: "32", height: "42", rx: "8", fill: "#04091a", stroke: "#2563eb", "stroke-width": "1.2" }));
+      s.appendChild(svg("path", { d: "M52 54h16M52 62h11", stroke: "#93c5fd", "stroke-width": "2.6", "stroke-linecap": "round" }));
+      s.appendChild(svg("circle", { cx: "60", cy: "89", r: "3.5", fill: "#93c5fd" }));
+      s.appendChild(svg("rect", { x: "41", y: "33", width: "11", height: "62", rx: "6", fill: "url(#glassShine)" }));
+    } else if (cat === "POD-системы") {
+      s.appendChild(svg("path", { d: "M48 16h24l4 22H44l4-22z", fill: "url(#neonMetal)" }));
+      s.appendChild(svg("rect", { x: "44", y: "37", width: "32", height: "61", rx: "8", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
+      s.appendChild(svg("circle", { cx: "60", cy: "56", r: "7", fill: "#1e3a8a", stroke: "#93c5fd", "stroke-width": "1.8" }));
+      s.appendChild(svg("circle", { cx: "60", cy: "56", r: "3", fill: "#dbeafe" }));
+      s.appendChild(svg("rect", { x: "55", y: "71", width: "10", height: "18", rx: "4", fill: "#0f172a", stroke: "#3b82f6", "stroke-width": "1.2" }));
+      s.appendChild(svg("rect", { x: "47", y: "40", width: "8", height: "54", rx: "4", fill: "url(#glassShine)" }));
+    } else if (cat === "Картриджи") {
+      s.appendChild(svg("path", { d: "M47 18h26l6 26H41l6-26z", fill: "url(#neonMetal)" }));
+      s.appendChild(svg("rect", { x: "38", y: "43", width: "44", height: "46", rx: "8", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
+      s.appendChild(svg("rect", { x: "43", y: "50", width: "34", height: "30", rx: "5", fill: "url(#liquidJuice)", opacity: "0.85" }));
+      s.appendChild(svg("rect", { x: "55", y: "46", width: "10", height: "38", rx: "3", fill: "#cbd5e1", opacity: "0.7" }));
+      s.appendChild(svg("circle", { cx: "49", cy: "93", r: "3.5", fill: "#93c5fd" }));
+      s.appendChild(svg("circle", { cx: "71", cy: "93", r: "3.5", fill: "#93c5fd" }));
+      s.appendChild(svg("rect", { x: "41", y: "45", width: "9", height: "41", rx: "4", fill: "url(#glassShine)" }));
+    } else if (cat === "Испарители") {
+      s.appendChild(svg("rect", { x: "48", y: "16", width: "24", height: "9", rx: "3", fill: "url(#neonMetal)" }));
+      s.appendChild(svg("rect", { x: "41", y: "25", width: "38", height: "58", rx: "5", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
+      s.appendChild(svg("rect", { x: "41", y: "33", width: "38", height: "4", fill: "#3b82f6" }));
+      s.appendChild(svg("rect", { x: "41", y: "71", width: "38", height: "4", fill: "#3b82f6" }));
+      s.appendChild(svg("path", { d: "M50 43l20 20M70 43L50 63M60 41v24", stroke: "#93c5fd", "stroke-width": "2.4", "stroke-linecap": "round" }));
+      s.appendChild(svg("rect", { x: "47", y: "83", width: "26", height: "12", rx: "3", fill: "url(#neonMetal)" }));
+      s.appendChild(svg("rect", { x: "44", y: "27", width: "9", height: "53", rx: "4", fill: "url(#glassShine)" }));
+    } else {
+      s.appendChild(svg("ellipse", { cx: "60", cy: "66", rx: "38", ry: "30", fill: "#09132e", stroke: "#2563eb", "stroke-width": "1.5" }));
+      s.appendChild(svg("ellipse", { cx: "60", cy: "56", rx: "38", ry: "28", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.6" }));
+      s.appendChild(svg("ellipse", { cx: "60", cy: "56", rx: "28", ry: "20", fill: "url(#neonMetal)", opacity: "0.85" }));
+      s.appendChild(svg("ellipse", { cx: "60", cy: "56", rx: "18", ry: "12", fill: "#040814", stroke: "#93c5fd", "stroke-width": "1.2" }));
+      s.appendChild(svg("rect", { x: "51", y: "51", width: "18", height: "10", rx: "4", fill: "#dbeafe" }));
+      s.appendChild(svg("ellipse", { cx: "48", cy: "46", rx: "14", ry: "6", fill: "url(#glassShine)", transform: "rotate(-18 48 46)" }));
+    }
+
+    return s;
+  }
 function heart() {
 const s = svg("svg", { viewBox: "0 0 24 24" });
 s.appendChild(svg("path", { d: "M12 20.5s-7.5-4.8-9.5-9.5C.8 7.1 3.6 3.5 7.3 3.5c2.1 0 3.8 1.1 4.7 2.6.9-1.5 2.6-2.6 4.7-2.6 3.7 0 6.5 3.6 4.8 7.5-2 4.7-9.5 9.5-9.5 9.5z" }));
@@ -167,6 +240,30 @@ let method = "Самовывоз", point = POINTS.at(0), address = "", oTime = "
 const amb = el("div", "amb");
 amb.appendChild(el("div", "orb o1"));
 amb.appendChild(el("div", "orb o2"));
+ const bgSvg = svg("svg", { class: "bg-art", viewBox: "0 0 400 800", preserveAspectRatio: "xMidYMid slice" });
+  const bDefs = svg("defs");
+  const wGrad1 = svg("linearGradient", { id: "wave1", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+  wGrad1.appendChild(svg("stop", { offset: "0%", "stop-color": "#3b82f6", "stop-opacity": "0.35" }));
+  wGrad1.appendChild(svg("stop", { offset: "100%", "stop-color": "#1d4ed8", "stop-opacity": "0" }));
+
+  const wGrad2 = svg("linearGradient", { id: "wave2", x1: "100%", y1: "0%", x2: "0%", y2: "100%" });
+  wGrad2.appendChild(svg("stop", { offset: "0%", "stop-color": "#60a5fa", "stop-opacity": "0.28" }));
+  wGrad2.appendChild(svg("stop", { offset: "100%", "stop-color": "#0f172a", "stop-opacity": "0" }));
+
+  const pat = svg("pattern", { id: "gridPat", width: "40", height: "40", patternUnits: "userSpaceOnUse" });
+  pat.appendChild(svg("path", { d: "M 40 0 L 0 0 0 40", fill: "none", stroke: "#3b82f6", "stroke-width": "0.5", "stroke-opacity": "0.14" }));
+
+  bDefs.appendChild(wGrad1);
+  bDefs.appendChild(wGrad2);
+  bDefs.appendChild(pat);
+  bgSvg.appendChild(bDefs);
+
+  bgSvg.appendChild(svg("rect", { width: "400", height: "800", fill: "url(#gridPat)" }));
+  bgSvg.appendChild(svg("path", { d: "M-50 180 C 120 80, 260 320, 450 190 L 450 420 C 260 520, 120 280, -50 390 Z", fill: "url(#wave1)" }));
+  bgSvg.appendChild(svg("path", { d: "M-50 480 C 140 360, 280 620, 450 470 L 450 720 C 250 820, 110 580, -50 690 Z", fill: "url(#wave2)" }));
+  bgSvg.appendChild(svg("path", { d: "M-30 240 Q 180 120, 430 260", fill: "none", stroke: "#60a5fa", "stroke-width": "1.2", "stroke-opacity": "0.35" }));
+  bgSvg.appendChild(svg("path", { d: "M-30 530 Q 210 660, 430 510", fill: "none", stroke: "#3b82f6", "stroke-width": "1.2", "stroke-opacity": "0.3" }));
+  amb.appendChild(bgSvg);
 document.body.appendChild(amb);
 const snow = el("div", "snow");
 for (let i = 0; i < 24; i++) {
