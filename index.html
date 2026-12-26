@@ -15,15 +15,35 @@
   const POINTS = new Array("Континент", "McDonald's", "Трио", "Зеленая Гура", "ул. Правды 60а", "Марко-Сити");
   const CATS = new Array("Жидкости", "Одноразки", "POD-системы", "Картриджи", "Испарители", "Снюс");
   const ITEMS = new Array(
-    { id: 1, cat: "Жидкости", brand: "Brusko", name: "Ягодный микс", specs: "30 мл", str: "20 мг", price: 15.0, desc: "Насыщенный микс лесных ягод с легкой сладостью." },
-    { id: 2, cat: "Жидкости", brand: "Husky", name: "Тропический лед", specs: "30 мл", str: "20 мг Hard", price: 18.5, desc: "Спелое манго и маракуйя с арктическим холодком." },
-    { id: 3, cat: "Жидкости", brand: "Duall", name: "Клубника киви", specs: "30 мл", str: "20 мг", price: 14.0, desc: "Сладкая садовая клубника и кислинка киви." },
-    { id: 4, cat: "Одноразки", brand: "Elf Bar", name: "BC5000 Арбуз", specs: "5000 затяжек", str: "20 мг", price: 35.0, desc: "Перезаряжаемое устройство Type-C со вкусом арбуза." },
-    { id: 5, cat: "Одноразки", brand: "Lost Mary", name: "BM5000 Вишня", specs: "5000 затяжек", str: "20 мг", price: 36.0, desc: "Компактный корпус с ярким вкусом спелой вишни." },
-    { id: 6, cat: "POD-системы", brand: "Vaporesso", name: "XROS 3 Mini", specs: "1000 mAh", str: "", price: 65.0, desc: "Надежная POD-система с отличной вкусопередачей." },
-    { id: 7, cat: "Картриджи", brand: "Vaporesso", name: "Картридж XROS", specs: "0.8 Ом (1 шт)", str: "", price: 12.0, desc: "Сменный картридж на сетке с верхней заправкой." },
-    { id: 8, cat: "Испарители", brand: "Voopoo", name: "Испаритель PnP-VM1", specs: "0.3 Ом (1 шт)", str: "", price: 11.0, desc: "Оригинальный сетчатый испаритель серии Drag/Vinci." },
-    { id: 9, cat: "Снюс", brand: "Siberia", name: "White Dry", specs: "16 г", str: "43 мг", price: 22.0, desc: "Классические белые порционные пакетики с мятой." }
+    { id: 1, cat: "Жидкости", brand: "BJORN", name: "HEADSHOT", specs: "30 мл", str: "100 мг", price: 20.0, img: "", desc: "Линейка BJORN HEADSHOT (30 мл, 100 mg)." },
+    { id: 2, cat: "Жидкости", brand: "BJORN", name: "JOKER", specs: "30 мл", str: "20 мг", price: 20.0, img: "", desc: "Классическая линейка BJORN JOKER (30 мл, 20 mg)." },
+    { id: 3, cat: "Жидкости", brand: "BJORN", name: "Joker Extra Hard", specs: "30 мл", str: "80 мг", price: 20.0, img: "", desc: "Крепкая линейка BJORN Joker Extra Hard (30 мл, 80 mg)." },
+    { id: 4, cat: "Жидкости", brand: "BJORN", name: "Joker Hard", specs: "30 мл", str: "50 мг", price: 20.0, img: "", desc: "Линейка BJORN Joker Hard (30 мл, 50 mg)." },
+    { id: 5, cat: "Жидкости", brand: "BJORN", name: "VМЕД", specs: "30 мл", str: "50 мг", price: 18.0, img: "", desc: "Линейка BJORN VМЕД (30 мл, 50 mg)." },
+    { id: 6, cat: "Жидкости", brand: "BJORN", name: "VМЕД LIGHT", specs: "30 мл", str: "20 мг", price: 18.0, img: "", desc: "Мягкая линейка BJORN VМЕД LIGHT (30 мл, 20 mg)." },
+    { id: 7, cat: "Жидкости", brand: "BJORN", name: "ZLOY", specs: "30 мл", str: "50 мг", price: 16.0, img: "", desc: "Яркая линейка BJORN ZLOY (30 мл, 50 mg)." },
+    { id: 8, cat: "Жидкости", brand: "BJORN", name: "ZLOY 2.0", specs: "30 мл", str: "50 мг", price: 16.0, img: "", desc: "Обновленная линейка BJORN ZLOY 2.0 (30 мл, 50 mg)." },
+    { id: 9, cat: "Жидкости", brand: "BJORN", name: "ZLOY LONG", specs: "30 мл", str: "80 мг", price: 20.0, img: "", desc: "Ледяная линейка BJORN ZLOY LONG (30 мл, 80 mg)." },
+    { id: 10, cat: "Жидкости", brand: "BJORN", name: "ZLOY SOUR", specs: "30 мл", str: "20 мг", price: 16.0, img: "", desc: "Кислая линейка BJORN ZLOY SOUR (30 мл, 20 mg)." },
+    { id: 11, cat: "Жидкости", brand: "BJORN", name: "СОН ПРИЗРАКА", specs: "30 мл", str: "20 мг", price: 20.0, img: "", desc: "Линейка BJORN СОН ПРИЗРАКА (30 мл, 20 mg)." },
+    { id: 12, cat: "Жидкости", brand: "BJORN", name: "СОН ПРИЗРАКА Extra Hard", specs: "30 мл", str: "80 мг", price: 20.0, img: "", desc: "Крепкая линейка BJORN СОН ПРИЗРАКА Extra Hard (30 мл, 80 mg)." },
+    { id: 13, cat: "Жидкости", brand: "BJORN", name: "СОН ПРИЗРАКА Hard", specs: "30 мл", str: "50 мг", price: 20.0, img: "", desc: "Линейка BJORN СОН ПРИЗРАКА Hard (30 мл, 50 mg)." },
+    { id: 14, cat: "Жидкости", brand: "ПРИЗРАК", name: "ПРИЗРАК", specs: "30 мл", str: "50 мг", price: 18.0, img: "", desc: "Линейка ПРИЗРАК (30 мл, 50 mg)." },
+    { id: 15, cat: "Жидкости", brand: "ПРИЗРАК", name: "ПРИЗРАК HARD", specs: "30 мл", str: "70 мг", price: 20.0, img: "", desc: "Крепкая линейка ПРИЗРАК HARD (30 мл, 70 mg)." },
+    { id: 16, cat: "Жидкости", brand: "ANNIMA", name: "LOVE", specs: "30 мл", str: "50 мг", price: 17.0, img: "", desc: "Яркая линейка ANNIMA LOVE (30 мл, 50 mg)." },
+    { id: 17, cat: "Жидкости", brand: "ANNIMA", name: "LOVE Sour", specs: "30 мл", str: "50 мг", price: 17.0, img: "", desc: "Кислая линейка ANNIMA LOVE Sour (30 мл, 50 mg)." },
+    { id: 18, cat: "Жидкости", brand: "ELFLIQ", name: "ELFLIQ", specs: "30 мл", str: "50 мг", price: 25.0, img: "", desc: "Оригинальная линейка ELFLIQ Nic Salts (30 мл, 50 mg)." },
+    { id: 19, cat: "Жидкости", brand: "ELFLIQ", name: "ELFLIQ Light", specs: "30 мл", str: "30 мг", price: 22.0, img: "", desc: "Мягкая линейка ELFLIQ Light (30 мл, 30 mg)." },
+    { id: 20, cat: "Жидкости", brand: "ELFLIQ", name: "ELFLIQ × OGGO", specs: "30 мл", str: "45 мг", price: 20.0, img: "", desc: "Коллаборация ELFLIQ × OGGO (30 мл, 45 mg)." },
+    { id: 21, cat: "Жидкости", brand: "GLITCH SAUCE", name: "ICED OUT", specs: "30 мл", str: "45 мг", price: 18.0, img: "", desc: "Освежающая линейка GLITCH ICED OUT с холодком (30 мл, 45 mg)." },
+    { id: 22, cat: "Жидкости", brand: "GLITCH SAUCE", name: "NO MINT", specs: "30 мл", str: "45 мг", price: 18.0, img: "", desc: "Насыщенная линейка GLITCH sauce NO MINT без холодка (30 мл, 45 mg)." },
+    { id: 23, cat: "Жидкости", brand: "HOTSPOT", name: "CATSWILL × HOTSPOT Hard", specs: "30 мл", str: "70 мг", price: 18.0, img: "", desc: "Крепкая коллаборация CATSWILL × HOTSPOT Hard (30 мл, 70 mg)." },
+    { id: 24, cat: "Жидкости", brand: "HOTSPOT", name: "ACID", specs: "30 мл", str: "45 мг", price: 15.0, img: "", desc: "Кислая линейка HOTSPOT ACID (30 мл, 45 mg)." },
+    { id: 25, cat: "Одноразки", brand: "Elf Bar", name: "BC5000 Арбуз", specs: "5000 затяжек", str: "20 мг", price: 35.0, img: "", desc: "Перезаряжаемое устройство Type-C со вкусом арбуза." },
+    { id: 26, cat: "POD-системы", brand: "Vaporesso", name: "XROS 3 Mini", specs: "1000 mAh", str: "", price: 65.0, img: "", desc: "Надежная POD-система с отличной вкусопередачей." },
+    { id: 27, cat: "Картриджи", brand: "Vaporesso", name: "Картридж XROS", specs: "0.8 Ом (1 шт)", str: "", price: 12.0, img: "", desc: "Сменный картридж на сетке с верхней заправкой." },
+    { id: 28, cat: "Испарители", brand: "Voopoo", name: "Испаритель PnP-VM1", specs: "0.3 Ом (1 шт)", str: "", price: 11.0, img: "", desc: "Оригинальный сетчатый испаритель серии Drag/Vinci." },
+    { id: 29, cat: "Снюс", brand: "Siberia", name: "White Dry", specs: "16 г", str: "43 мг", price: 22.0, img: "", desc: "Классические белые порционные пакетики с мятой." }
   );
 
   const st = document.createElement("style");
@@ -111,100 +131,117 @@ function svg(t, a) {
   if (a) Object.entries(a).forEach(function(p) { n.setAttribute(p.at(0), p.at(1)); });
   return n;
 }
+    let iconUid = 0;
   function icon(cat) {
-    const s = svg("svg", { viewBox: "0 0 120 120", fill: "none" });
+    iconUid += 1;
+    const p = "g" + iconUid + "_";
+    const s = svg("svg", { viewBox: "0 0 140 140", fill: "none" });
     const defs = svg("defs");
 
-    function mkGrad(id, x1, y1, x2, y2, stops) {
-      const g = svg("linearGradient", { id: id, x1: x1, y1: y1, x2: x2, y2: y2 });
+    function lGrad(id, x1, y1, x2, y2, stops) {
+      const g = svg("linearGradient", { id: p + id, x1: x1, y1: y1, x2: x2, y2: y2 });
+      stops.forEach(function(st) {
+        g.appendChild(svg("stop", { offset: st.at(0), "stop-color": st.at(1), "stop-opacity": st.at(2) || "1" }));
+      });
+      defs.appendChild(g);
+    }
+    function rGrad(id, cx, cy, r, stops) {
+      const g = svg("radialGradient", { id: p + id, cx: cx, cy: cy, r: r });
       stops.forEach(function(st) {
         g.appendChild(svg("stop", { offset: st.at(0), "stop-color": st.at(1), "stop-opacity": st.at(2) || "1" }));
       });
       defs.appendChild(g);
     }
 
-    function mkRad(id, cx, cy, r, stops) {
-      const g = svg("radialGradient", { id: id, cx: cx, cy: cy, r: r });
-      stops.forEach(function(st) {
-        g.appendChild(svg("stop", { offset: st.at(0), "stop-color": st.at(1), "stop-opacity": st.at(2) || "1" }));
-      });
-      defs.appendChild(g);
-    }
+    rGrad("studioGlow", "50%", "48%", "50%", new Array(
+      new Array("0%", "#2563eb", "0.42"), new Array("60%", "#1e3a8a", "0.12"), new Array("100%", "#02040a", "0")
+    ));
+    rGrad("floorShadow", "50%", "50%", "50%", new Array(
+      new Array("0%", "#000000", "0.85"), new Array("70%", "#000000", "0.35"), new Array("100%", "#000000", "0")
+    ));
+    lGrad("anodizedMetal", "0%", "0%", "100%", "0%", new Array(
+      new Array("0%", "#0b1120"), new Array("22%", "#273654"), new Array("45%", "#0f172a"), new Array("78%", "#1e293b"), new Array("100%", "#060913")
+    ));
+    lGrad("chromeSteel", "0%", "0%", "100%", "0%", new Array(
+      new Array("0%", "#475569"), new Array("25%", "#e2e8f0"), new Array("50%", "#64748b"), new Array("78%", "#cbd5e1"), new Array("100%", "#334155")
+    ));
+    lGrad("blueGlass", "0%", "0%", "100%", "100%", new Array(
+      new Array("0%", "#38bdf8", "0.55"), new Array("45%", "#1d4ed8", "0.75"), new Array("100%", "#0f172a", "0.92")
+    ));
+    lGrad("liquidVolume", "0%", "0%", "100%", "0%", new Array(
+      new Array("0%", "#0284c7", "0.85"), new Array("35%", "#38bdf8", "0.9"), new Array("75%", "#1d4ed8", "0.85"), new Array("100%", "#172554", "0.95")
+    ));
+    lGrad("specHighlight", "0%", "0%", "100%", "0%", new Array(
+      new Array("0%", "#ffffff", "0.48"), new Array("40%", "#ffffff", "0.1"), new Array("100%", "#ffffff", "0")
+    ));
+    lGrad("darkPlastic", "0%", "0%", "100%", "0%", new Array(
+      new Array("0%", "#090d16"), new Array("30%", "#1e293b"), new Array("70%", "#0f172a"), new Array("100%", "#03050a")
+    ));
 
-    mkRad("glow3d", "50%", "50%", "50%", new Array(
-      new Array("0%", "#3b82f6", "0.45"),
-      new Array("65%", "#1d4ed8", "0.14"),
-      new Array("100%", "#020308", "0")
-    ));
-    mkGrad("bodyDark", "0%", "0%", "100%", "100%", new Array(
-      new Array("0%", "#1e293b"),
-      new Array("45%", "#0b132b"),
-      new Array("100%", "#030712")
-    ));
-    mkGrad("neonMetal", "0%", "0%", "100%", "100%", new Array(
-      new Array("0%", "#93c5fd"),
-      new Array("45%", "#2563eb"),
-      new Array("100%", "#1e3a8a")
-    ));
-    mkGrad("glassShine", "0%", "0%", "100%", "0%", new Array(
-      new Array("0%", "#ffffff", "0.35"),
-      new Array("35%", "#60a5fa", "0.08"),
-      new Array("100%", "#ffffff", "0")
-    ));
-    mkGrad("liquidJuice", "0%", "0%", "0%", "100%", new Array(
-      new Array("0%", "#60a5fa"),
-      new Array("50%", "#2563eb"),
-      new Array("100%", "#172554")
-    ));
+    function u(id) { return "url(#" + p + id + ")"; }
 
     s.appendChild(defs);
-    s.appendChild(svg("ellipse", { cx: "60", cy: "102", rx: "28", ry: "6", fill: "url(#glow3d)" }));
-    s.appendChild(svg("circle", { cx: "60", cy: "58", r: "42", fill: "url(#glow3d)" }));
+    s.appendChild(svg("circle", { cx: "70", cy: "66", r: "54", fill: u("studioGlow") }));
+    s.appendChild(svg("ellipse", { cx: "70", cy: "120", rx: "34", ry: "7", fill: u("floorShadow") }));
 
     if (cat === "Жидкости") {
-      s.appendChild(svg("path", { d: "M56 14h8l3 18H53l3-18z", fill: "url(#neonMetal)" }));
-      s.appendChild(svg("rect", { x: "45", y: "31", width: "30", height: "11", rx: "3", fill: "url(#bodyDark)", stroke: "#3b82f6", "stroke-width": "1.2" }));
-      s.appendChild(svg("rect", { x: "38", y: "41", width: "44", height: "56", rx: "10", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
-      s.appendChild(svg("rect", { x: "42", y: "52", width: "36", height: "40", rx: "7", fill: "url(#liquidJuice)" }));
-      s.appendChild(svg("path", { d: "M60 60c-5 7-8 11-8 15a8 8 0 0 0 16 0c0-4-3-8-8-15z", fill: "#dbeafe", opacity: "0.9" }));
-      s.appendChild(svg("rect", { x: "42", y: "44", width: "10", height: "49", rx: "5", fill: "url(#glassShine)" }));
+      s.appendChild(svg("path", { d: "M67 16h6l2 16h-10l2-16z", fill: u("chromeSteel") }));
+      s.appendChild(svg("rect", { x: "53", y: "31", width: "34", height: "14", rx: "3", fill: u("darkPlastic") }));
+      for (let x = 56; x <= 84; x += 4) {
+        s.appendChild(svg("line", { x1: x, y1: "33", x2: x, y2: "43", stroke: "#334155", "stroke-width": "1.2" }));
+      }
+      s.appendChild(svg("rect", { x: "55", y: "45", width: "30", height: "4", rx: "1", fill: "#1e3a8a" }));
+      s.appendChild(svg("rect", { x: "45", y: "48", width: "50", height: "70", rx: "11", fill: u("blueGlass") }));
+      s.appendChild(svg("rect", { x: "48", y: "60", width: "44", height: "54", rx: "8", fill: u("liquidVolume") }));
+      s.appendChild(svg("ellipse", { cx: "70", cy: "60", rx: "22", ry: "3", fill: "#7dd3fc", opacity: "0.7" }));
+      s.appendChild(svg("rect", { x: "46", y: "68", width: "48", height: "34", fill: u("anodizedMetal"), opacity: "0.92" }));
+      s.appendChild(svg("rect", { x: "46", y: "68", width: "48", height: "1.5", fill: "#38bdf8", opacity: "0.8" }));
+      s.appendChild(svg("rect", { x: "46", y: "100.5", width: "48", height: "1.5", fill: "#38bdf8", opacity: "0.8" }));
+      s.appendChild(svg("rect", { x: "50", y: "51", width: "7", height: "63", rx: "3.5", fill: u("specHighlight") }));
     } else if (cat === "Одноразки") {
-      s.appendChild(svg("path", { d: "M64 14h10c3 0 5 2 5 5v13H59V19c0-3 2-5 5-5z", fill: "url(#neonMetal)" }));
-      s.appendChild(svg("rect", { x: "37", y: "30", width: "46", height: "68", rx: "14", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
-      s.appendChild(svg("rect", { x: "44", y: "39", width: "32", height: "42", rx: "8", fill: "#04091a", stroke: "#2563eb", "stroke-width": "1.2" }));
-      s.appendChild(svg("path", { d: "M52 54h16M52 62h11", stroke: "#93c5fd", "stroke-width": "2.6", "stroke-linecap": "round" }));
-      s.appendChild(svg("circle", { cx: "60", cy: "89", r: "3.5", fill: "#93c5fd" }));
-      s.appendChild(svg("rect", { x: "41", y: "33", width: "11", height: "62", rx: "6", fill: "url(#glassShine)" }));
+      s.appendChild(svg("path", { d: "M76 15h11c4 0 7 3 7 7v14H69V22c0-4 3-7 7-7z", fill: u("darkPlastic") }));
+      s.appendChild(svg("ellipse", { cx: "81.5", cy: "17", rx: "5", ry: "1.5", fill: "#02040a" }));
+      s.appendChild(svg("rect", { x: "43", y: "34", width: "54", height: "84", rx: "18", fill: u("anodizedMetal") }));
+      s.appendChild(svg("rect", { x: "53", y: "46", width: "34", height: "52", rx: "9", fill: "#03060f", stroke: "#1e3a8a", "stroke-width": "1" }));
+      s.appendChild(svg("circle", { cx: "70", cy: "63", r: "8", stroke: "#38bdf8", "stroke-width": "2.2", fill: "none" }));
+      s.appendChild(svg("path", { d: "M70 59v4l3 2", stroke: "#bae6fd", "stroke-width": "1.8", "stroke-linecap": "round" }));
+      s.appendChild(svg("rect", { x: "61", y: "79", width: "18", height: "3", rx: "1.5", fill: "#38bdf8" }));
+      s.appendChild(svg("rect", { x: "64", y: "85", width: "12", height: "3", rx: "1.5", fill: "#1d4ed8" }));
+      s.appendChild(svg("rect", { x: "47", y: "38", width: "8", height: "76", rx: "4", fill: u("specHighlight") }));
     } else if (cat === "POD-системы") {
-      s.appendChild(svg("path", { d: "M48 16h24l4 22H44l4-22z", fill: "url(#neonMetal)" }));
-      s.appendChild(svg("rect", { x: "44", y: "37", width: "32", height: "61", rx: "8", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
-      s.appendChild(svg("circle", { cx: "60", cy: "56", r: "7", fill: "#1e3a8a", stroke: "#93c5fd", "stroke-width": "1.8" }));
-      s.appendChild(svg("circle", { cx: "60", cy: "56", r: "3", fill: "#dbeafe" }));
-      s.appendChild(svg("rect", { x: "55", y: "71", width: "10", height: "18", rx: "4", fill: "#0f172a", stroke: "#3b82f6", "stroke-width": "1.2" }));
-      s.appendChild(svg("rect", { x: "47", y: "40", width: "8", height: "54", rx: "4", fill: "url(#glassShine)" }));
+      s.appendChild(svg("path", { d: "M57 14h26l4 24H53l4-24z", fill: u("darkPlastic") }));
+      s.appendChild(svg("rect", { x: "53", y: "36", width: "34", height: "12", rx: "2", fill: u("blueGlass") }));
+      s.appendChild(svg("rect", { x: "52", y: "47", width: "36", height: "71", rx: "7", fill: u("anodizedMetal") }));
+      s.appendChild(svg("circle", { cx: "70", cy: "69", r: "7.5", fill: u("chromeSteel") }));
+      s.appendChild(svg("circle", { cx: "70", cy: "69", r: "5", fill: "#0f172a" }));
+      s.appendChild(svg("rect", { x: "68.5", y: "86", width: "3", height: "16", rx: "1.5", fill: "#38bdf8" }));
+      s.appendChild(svg("rect", { x: "55", y: "49", width: "5", height: "66", rx: "2.5", fill: u("specHighlight") }));
     } else if (cat === "Картриджи") {
-      s.appendChild(svg("path", { d: "M47 18h26l6 26H41l6-26z", fill: "url(#neonMetal)" }));
-      s.appendChild(svg("rect", { x: "38", y: "43", width: "44", height: "46", rx: "8", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
-      s.appendChild(svg("rect", { x: "43", y: "50", width: "34", height: "30", rx: "5", fill: "url(#liquidJuice)", opacity: "0.85" }));
-      s.appendChild(svg("rect", { x: "55", y: "46", width: "10", height: "38", rx: "3", fill: "#cbd5e1", opacity: "0.7" }));
-      s.appendChild(svg("circle", { cx: "49", cy: "93", r: "3.5", fill: "#93c5fd" }));
-      s.appendChild(svg("circle", { cx: "71", cy: "93", r: "3.5", fill: "#93c5fd" }));
-      s.appendChild(svg("rect", { x: "41", y: "45", width: "9", height: "41", rx: "4", fill: "url(#glassShine)" }));
+      s.appendChild(svg("path", { d: "M53 18h34l8 28H45l8-28z", fill: u("darkPlastic") }));
+      s.appendChild(svg("rect", { x: "45", y: "45", width: "50", height: "54", rx: "8", fill: u("blueGlass") }));
+      s.appendChild(svg("rect", { x: "63", y: "46", width: "14", height: "52", fill: u("chromeSteel"), opacity: "0.85" }));
+      s.appendChild(svg("rect", { x: "48", y: "58", width: "44", height: "38", rx: "5", fill: u("liquidVolume"), opacity: "0.65" }));
+      s.appendChild(svg("rect", { x: "54", y: "99", width: "7", height: "5", rx: "1.5", fill: "#fbbf24" }));
+      s.appendChild(svg("rect", { x: "79", y: "99", width: "7", height: "5", rx: "1.5", fill: "#fbbf24" }));
+      s.appendChild(svg("rect", { x: "88", y: "64", width: "5", height: "14", rx: "2", fill: "#334155" }));
+      s.appendChild(svg("rect", { x: "48", y: "48", width: "7", height: "48", rx: "3.5", fill: u("specHighlight") }));
     } else if (cat === "Испарители") {
-      s.appendChild(svg("rect", { x: "48", y: "16", width: "24", height: "9", rx: "3", fill: "url(#neonMetal)" }));
-      s.appendChild(svg("rect", { x: "41", y: "25", width: "38", height: "58", rx: "5", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.5" }));
-      s.appendChild(svg("rect", { x: "41", y: "33", width: "38", height: "4", fill: "#3b82f6" }));
-      s.appendChild(svg("rect", { x: "41", y: "71", width: "38", height: "4", fill: "#3b82f6" }));
-      s.appendChild(svg("path", { d: "M50 43l20 20M70 43L50 63M60 41v24", stroke: "#93c5fd", "stroke-width": "2.4", "stroke-linecap": "round" }));
-      s.appendChild(svg("rect", { x: "47", y: "83", width: "26", height: "12", rx: "3", fill: "url(#neonMetal)" }));
-      s.appendChild(svg("rect", { x: "44", y: "27", width: "9", height: "53", rx: "4", fill: "url(#glassShine)" }));
+      s.appendChild(svg("rect", { x: "56", y: "16", width: "28", height: "10", rx: "2", fill: u("chromeSteel") }));
+      s.appendChild(svg("rect", { x: "47", y: "26", width: "46", height: "72", rx: "4", fill: u("chromeSteel") }));
+      s.appendChild(svg("rect", { x: "45", y: "35", width: "50", height: "4.5", rx: "2", fill: "#2563eb" }));
+      s.appendChild(svg("rect", { x: "45", y: "84", width: "50", height: "4.5", rx: "2", fill: "#2563eb" }));
+      s.appendChild(svg("rect", { x: "55", y: "47", width: "11", height: "28", rx: "4", fill: "#e2e8f0", stroke: "#475569", "stroke-width": "1.2" }));
+      s.appendChild(svg("rect", { x: "74", y: "47", width: "11", height: "28", rx: "4", fill: "#e2e8f0", stroke: "#475569", "stroke-width": "1.2" }));
+      s.appendChild(svg("rect", { x: "53", y: "98", width: "34", height: "13", rx: "2", fill: u("anodizedMetal") }));
+      s.appendChild(svg("rect", { x: "57", y: "111", width: "26", height: "5", rx: "1.5", fill: "#fbbf24" }));
     } else {
-      s.appendChild(svg("ellipse", { cx: "60", cy: "66", rx: "38", ry: "30", fill: "#09132e", stroke: "#2563eb", "stroke-width": "1.5" }));
-      s.appendChild(svg("ellipse", { cx: "60", cy: "56", rx: "38", ry: "28", fill: "url(#bodyDark)", stroke: "#60a5fa", "stroke-width": "1.6" }));
-      s.appendChild(svg("ellipse", { cx: "60", cy: "56", rx: "28", ry: "20", fill: "url(#neonMetal)", opacity: "0.85" }));
-      s.appendChild(svg("ellipse", { cx: "60", cy: "56", rx: "18", ry: "12", fill: "#040814", stroke: "#93c5fd", "stroke-width": "1.2" }));
-      s.appendChild(svg("rect", { x: "51", y: "51", width: "18", height: "10", rx: "4", fill: "#dbeafe" }));
-      s.appendChild(svg("ellipse", { cx: "48", cy: "46", rx: "14", ry: "6", fill: "url(#glassShine)", transform: "rotate(-18 48 46)" }));
+      s.appendChild(svg("ellipse", { cx: "70", cy: "82", rx: "44", ry: "30", fill: "#060a14" }));
+      s.appendChild(svg("rect", { x: "26", y: "66", width: "88", height: "16", fill: u("anodizedMetal") }));
+      s.appendChild(svg("ellipse", { cx: "70", cy: "66", rx: "44", ry: "30", fill: u("anodizedMetal"), stroke: "#3b82f6", "stroke-width": "1.2" }));
+      s.appendChild(svg("ellipse", { cx: "70", cy: "66", rx: "35", ry: "23", fill: u("chromeSteel") }));
+      s.appendChild(svg("ellipse", { cx: "70", cy: "66", rx: "28", ry: "18", fill: "#090f21" }));
+      s.appendChild(svg("ellipse", { cx: "70", cy: "66", rx: "22", ry: "13", fill: u("blueGlass") }));
+      s.appendChild(svg("ellipse", { cx: "56", cy: "56", rx: "18", ry: "6", fill: u("specHighlight"), transform: "rotate(-15 56 56)" }));
     }
 
     return s;
@@ -752,6 +789,27 @@ curCat = null; curBrand = "Все"; srch.value = "";
 pList.style.display = "none"; nbar.style.display = "none"; chips.style.display = "none"; cGrid.style.display = "grid";
 renderCats();
 }
+ function getProdMedia(p) {
+    const exts = new Array(".jpg", ".png", ".webp");
+    let idx = 0;
+    const im = el("img");
+    im.src = "img/" + p.id + exts.at(0);
+    im.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:10px;display:block";
+    im.onerror = function() {
+      idx += 1;
+      if (idx < exts.length) {
+        im.src = "img/" + p.id + exts.at(idx);
+      } else {
+        const parent = im.parentNode;
+        if (parent) {
+          parent.innerHTML = "";
+          parent.appendChild(icon(p.cat));
+        }
+      }
+    };
+    return im;
+  }
+
 function mkCard(p) {
 const q = cart[p.id] || 0, isF = favs.includes(p.id);
 const card = el("div", "card");
@@ -769,9 +827,9 @@ if (vFav.classList.contains("act")) renderFav();
 };
 card.appendChild(fb);
 const ib = el("div", "ibox");
-ib.appendChild(icon(p.cat));
+ib.appendChild(getProdMedia(p));
 ib.onclick = function() {
-hap(); sIco.innerHTML = ""; sIco.appendChild(icon(p.cat)); sBr.textContent = p.brand; sNm.textContent = p.name;
+hap(); sIco.innerHTML = ""; sIco.appendChild(getProdMedia(p)); sBr.textContent = p.brand; sNm.textContent = p.name;
 sSp.textContent = p.specs + (p.str ? " • " + p.str : ""); sDs.textContent = p.desc; sPr.textContent = p.price.toFixed(2) + " BYN";
 sAdd.onclick = function(e) { chgQty(p.id, 1, e.currentTarget); closeSh(); };
 sBack.style.display = "block"; requestAnimationFrame(function() { sheet.classList.add("open"); });
