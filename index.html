@@ -10,7 +10,7 @@
 <body>
 <script>
 (function() {
-  const MANAGER = "natevape_manager";
+  const MANAGER = "levakovskiy";
   const FEE = 3.0;
   const POINTS = new Array("Континент", "McDonald's", "Трио", "Зеленая Гура", "ул. Правды 60а", "Марко-Сити");
   const CATS = new Array("Жидкости", "Одноразки", "POD-системы", "Картриджи", "Испарители", "Снюс");
@@ -737,11 +737,21 @@ if (tg) tg.sendData(JSON.stringify({ method: method, address: det, items: its, t
 else { msg("Заказ успешно оформлен!"); cart = {}; comm.value = ""; updBdg(); renderCart(); }
 }
 function renderHist() {
-const cnt = Number(localStorage.getItem("nv_cnt") || "0");
-tCnt.textContent = "Всего заказов: " + cnt;
-if (cnt >= 7) { lName.textContent = "Статус: Постоянный гость"; lHint.textContent = "Максимум"; pFill.style.width = "100%"; }
-else if (cnt >= 3) { lName.textContent = "Статус: Проверенный"; lHint.textContent = "До Постоянного: " + (7 - cnt) + " зак."; pFill.style.width = Math.round(cnt / 7 * 100) + "%"; }
-else { lName.textContent = "Статус: Новичок"; lHint.textContent = "До Проверенного: " + (3 - cnt) + " зак."; pFill.style.width = Math.max(12, Math.round(cnt / 3 * 100)) + "%"; }
+  const cnt = Number(localStorage.getItem("nv_cnt") || "0");
+  tCnt.textContent = "Всего заказов: " + cnt;
+  if (cnt >= 10) {
+    lName.textContent = "Статус: Постоянный гость";
+    lHint.textContent = "Максимальный уровень";
+    pFill.style.width = "100%";
+  } else if (cnt >= 3) {
+    lName.textContent = "Статус: Проверенный";
+    lHint.textContent = "До Постоянного: " + (10 - cnt) + " зак.";
+    pFill.style.width = Math.round(cnt / 10 * 100) + "%";
+  } else {
+    lName.textContent = "Статус: Новичок";
+    lHint.textContent = "До Проверенного: " + (3 - cnt) + " зак.";
+    pFill.style.width = Math.max(12, Math.round(cnt / 3 * 100)) + "%";
+  }
 const hs = safeArray("nv_ord");
 hList.innerHTML = "";
 if (!hs.length) { hList.appendChild(el("div", "icard", "У вас пока нет оформленных заказов")); return; }
