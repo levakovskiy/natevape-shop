@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NateVape</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: #020308; color: #e2e8f0; padding-bottom: 85px; min-height: 100vh; overflow-x: hidden; position: relative; }
+  .ambient-bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.24; animation: orbFloat 12s infinite alternate ease-in-out; }
+  .orb-1 { width: 260px; height: 260px; background: #1d4ed8; top: -60px; left: -50px; }
+  .orb-2 { width: 300px; height: 300px; background: #1e3a8a; bottom: 8%; right: -80px; animation-delay: -4s; }
+  .orb-3 { width: 200px; height: 200px; background: #2563eb; top: 45%; left: 30%; opacity: 0.14; animation-delay: -8s; }
+  @keyframes orbFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(24px, -28px) scale(1.15); }
+  }
+</style>
+
+
+
+<style>
+  .tap { transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease; cursor: pointer; user-select: none; }
+  .tap:active { transform: scale(0.95); border-color: #3b82f6 !important; box-shadow: 0 0 18px rgba(37, 99, 235, 0.55) !important; }
+  .overlay-screen {
+    position: fixed; inset: 0; background: rgba(2, 3, 8, 0.96);
+    background-image: radial-gradient(circle at 50% 38%, rgba(24, 68, 173, 0.18) 0%, #020308 70%);
+    z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; overflow-y: auto;
+    opacity: 1; transform: scale(1); transition: opacity 0.38s ease, transform 0.38s ease;
+  }
+  .overlay-screen.hidden-screen { opacity: 0; transform: scale(0.94); pointer-events: none; }
+  .overlay-screen.entering { opacity: 0; transform: scale(1.04); }
+  @keyframes neonPulse {
+    0%, 100% { box-shadow: 0 0 24px rgba(37, 99, 235, 0.3), inset 0 0 14px rgba(37, 99, 235, 0.16); }
+    50% { box-shadow: 0 0 36px rgba(59, 130, 246, 0.5), inset 0 0 20px rgba(59, 130, 246, 0.26); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-item { opacity: 0; animation: fadeSlideUp 0.35s ease forwards; }
+  .age-circle { width: 104px; height: 104px; border-radius: 50%; border: 1.5px solid #2563eb; background: rgba(10, 22, 54, 0.45); animation: neonPulse 3s infinite ease-in-out; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #4f86f7; margin-bottom: 24px; }
+  .screen-title { font-size: 21px; font-weight: 700; margin-bottom: 10px; color: #f8fafc; }
+  .screen-desc { color: #64748b; font-size: 13px; line-height: 1.5; max-width: 300px; margin-bottom: 24px; font-weight: 500; }
+  .btn-main { width: 100%; max-width: 330px; padding: 15px 18px; border-radius: 13px; border: 1px solid #356fe8; background: linear-gradient(180deg, #1d4ed8 0%, #102a6e 100%); box-shadow: 0 4px 20px rgba(29, 78, 216, 0.35); color: #fff; font-size: 14px; font-weight: 600; }
+  .btn-ghost { width: 100%; max-width: 330px; padding: 14px 18px; border-radius: 13px; border: 1px solid rgba(37, 99, 235, 0.28); background: #060913; color: #cbd5e1; font-size: 14px; font-weight: 600; }
+  .method-back-row { width: 100%; max-width: 330px; display: none; justify-content: flex-start; margin-bottom: 14px; }
+  .arrow-back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 11px; border: 1px solid rgba(37, 99, 235, 0.35); background: #060913; color: #60a5fa; font-size: 13px; font-weight: 600; }
+  .pickup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; max-width: 330px; margin-top: 6px; }
+  .point-btn { padding: 13px 8px; border-radius: 11px; border: 1px solid rgba(37, 99, 235, 0.28); background: #060913; color: #e2e8f0; font-size: 12px; font-weight: 600; }
+  .delivery-fee-note { font-size: 12px; color: #60a5fa; background: rgba(37, 99, 235, 0.12); border: 1px solid rgba(59, 130, 246, 0.25); padding: 9px 12px; border-radius: 10px; margin-bottom: 10px; font-weight: 500; }
+  .schedule-minimal { margin-top: 28px; font-size: 11px; font-weight: 400; color: rgba(255, 255, 255, 0.45); line-height: 1.6; }
+</style>
+
+
+<style>
+  .header { position: sticky; top: 0; background: rgba(2, 3, 8, 0.88); backdrop-filter: blur(14px); z-index: 10; padding: 12px; border-bottom: 1px solid rgba(37, 99, 235, 0.2); }
+  .brand-top { font-size: 17px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .brand-top span { color: #3b82f6; text-shadow: 0 0 12px rgba(59, 130, 246, 0.5); }
+  .mode-pill { font-size: 11px; font-weight: 600; padding: 5px 11px; border-radius: 20px; background: #070b17; border: 1px solid rgba(37, 99, 235, 0.38); color: #60a5fa; }
+  .search { width: 100%; padding: 10px 14px; border-radius: 11px; border: 1px solid rgba(37, 99, 235, 0.22); background: #060913; color: #e2e8f0; font-size: 13px; outline: none; }
+  .nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .back-btn { padding: 6px 12px; border-radius: 9px; border: 1px solid rgba(37, 99, 235, 0.3); background: #060913; color: #60a5fa; font-size: 12px; font-weight: 600; }
+  .sort-btn { padding: 6px 11px; border-radius: 9px; border: 1px solid rgba(37, 99, 235, 0.3); background: #060913; color: #cbd5e1; font-size: 11px; font-weight: 600; }
+  .sort-btn.active { border-color: #3b82f6; color: #60a5fa; background: rgba(29, 78, 216, 0.18); }
+  .promo-banner { position: relative; z-index: 1; margin: 12px 12px 2px; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, rgba(29, 78, 216, 0.26) 0%, rgba(7, 13, 33, 0.92) 65%, rgba(37, 99, 235, 0.16) 100%); border: 1px solid rgba(59, 130, 246, 0.32); }
+  .promo-tag { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.22); color: #93c5fd; margin-bottom: 8px; }
+  .promo-title { font-size: 16px; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+  .promo-sub { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+  .brand-chips { position: relative; z-index: 1; display: flex; gap: 7px; overflow-x: auto; padding: 10px 12px 2px; scrollbar-width: none; }
+  .brand-chips::-webkit-scrollbar { display: none; }
+  .chip { padding: 6px 13px; border-radius: 20px; border: 1px solid rgba(37, 99, 235, 0.25); background: #060913; color: #94a3b8; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .chip.active { background: linear-gradient(180deg, #1d4ed8 0%, #102a6e 100%); border-color: #356fe8; color: #fff; }
+  .cat-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; padding: 12px; }
+  .cat-card { background: radial-gradient(circle at 50% 30%, rgba(29, 78, 216, 0.14) 0%, rgba(6, 9, 19, 0.9) 78%); border: 1px solid rgba(37, 99, 235, 0.22); border-radius: 16px; padding: 18px 10px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .cat-art { width: 92px; height: 92px; margin-bottom: 10px; }
+  .cat-art svg { width: 100%; height: 100%; filter: drop-shadow(0 0 12px rgba(37, 99, 235, 0.45)); }
+  .cat-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; color: #f1f5f9; }
+  .cat-count { font-size: 11px; color: #64748b; }
+  .grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px; }
+  .card { position: relative; background: rgba(6, 9, 19, 0.92); border: 1px solid rgba(37, 99, 235, 0.2); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+  .strength-badge { position: absolute; top: 15px; left: 15px; padding: 3px 7px; border-radius: 7px; background: rgba(15, 36, 92, 0.88); border: 1px solid rgba(59, 130, 246, 0.45); color: #93c5fd; font-size: 10px; font-weight: 700; z-index: 2; }
+  .fav-btn { position: absolute; top: 15px; right: 15px; width: 28px; height: 28px; border-radius: 50%; background: rgba(2, 3, 8, 0.85); border: 1px solid rgba(37, 99, 235, 0.3); display: flex; align-items: center; justify-content: center; z-index: 2; }
+  .fav-btn svg { width: 14px; height: 14px; stroke: #64748b; fill: none; stroke-width: 2; }
+  .fav-btn.active { border-color: #3b82f6; }
+  .fav-btn.active svg { stroke: #3b82f6; fill: #3b82f6; }
+  .img-box { width: 100%; height: 102px; border-radius: 10px; background: radial-gradient(circle at 50% 50%, rgba(29, 78, 216, 0.16) 0%, #04060d 82%); border: 1px solid rgba(37, 99, 235, 0.12); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; padding: 12px; cursor: pointer; }
+  .img-box svg { width: 68px; height: 68px; filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.35)); }
+  .brand { font-size: 10px; color: #3b82f6; text-transform: uppercase; font-weight: 700; }
+  .title { font-size: 13px; font-weight: 700; margin: 2px 0; color: #f1f5f9; cursor: pointer; }
+  .specs { font-size: 11px; color: #64748b; margin-bottom: 8px; }
+  .bottom-row { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+  .price { font-weight: 700; font-size: 13px; color: #f1f5f9; }
+  .add-btn { background: linear-gradient(180deg, #1d4ed8 0%, #102a6e 100%); border: 1px solid #356fe8; color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 600; }
+  .qty-box { display: flex; align-items: center; gap: 7px; background: #03050a; border: 1px solid rgba(37, 99, 235, 0.3); border-radius: 8px; padding: 3px 6px; font-size: 12px; font-weight: 600; }
+  .qty-btn { background: none; border: none; color: #60a5fa; font-size: 16px; font-weight: 700; padding: 0 4px; }
+  .fly-dot { position: fixed; width: 12px; height: 12px; border-radius: 50%; background: #60a5fa; box-shadow: 0 0 14px #3b82f6, 0 0 24px #2563eb; z-index: 400; pointer-events: none; transition: left 0.55s ease, top 0.55s cubic-bezier(0.55, 0.05, 0.68, 0.19), transform 0.55s ease, opacity 0.55s ease; }
+  @keyframes cartBounce { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.25); } 70% { transform: scale(0.92); } }
+  .cart-bounce { animation: cartBounce 0.38s ease; }
+  .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); z-index: 150; display: none; opacity: 0; transition: opacity 0.25s ease; }
+  .sheet-backdrop.open { display: block; opacity: 1; }
+  .product-sheet { position: fixed; left: 0; right: 0; bottom: 0; background: #060a16; border-top: 1px solid rgba(59, 130, 246, 0.4); border-radius: 22px 22px 0 0; padding: 18px 18px 28px; z-index: 160; transform: translateY(100%); transition: transform 0.32s ease; }
+  .product-sheet.open { transform: translateY(0); }
+  .sheet-handle { width: 40px; height: 4px; border-radius: 2px; background: rgba(148, 163, 184, 0.3); margin: 0 auto 14px; }
+  .toast { position: fixed; top: 14px; left: 50%; transform: translate(-50%, -80px); background: rgba(9, 16, 36, 0.96); border: 1px solid #3b82f6; box-shadow: 0 6px 24px rgba(37, 99, 235, 0.45); color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 12px; font-weight: 600; z-index: 300; transition: transform 0.3s ease; white-space: nowrap; }
+  .toast.show { transform: translate(-50%, 0); }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 66px; background: rgba(3, 5, 11, 0.96); backdrop-filter: blur(16px); border-top: 1px solid rgba(37, 99, 235, 0.22); display: flex; justify-content: space-around; align-items: center; padding-bottom: env(safe-area-inset-bottom); z-index: 100; }
+  .nav-item { position: relative; flex: 1; height: 100%; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #64748b; font-size: 10px; font-weight: 600; cursor: pointer; }
+  .nav-item svg { width: 21px; height: 21px; stroke: #64748b; fill: none; stroke-width: 1.8; }
+  .nav-item.active { color: #f8fafc; }
+  .nav-item.active svg { stroke: #3b82f6; filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.7)); }
+  .nav-badge { position: absolute; top: 8px; right: calc(50% - 21px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #3b82f6; color: #fff; font-size: 10px; font-weight: 700; display: none; align-items: center; justify-content: center; }
+  .tab-view { position: relative; z-index: 1; display: none; }
+  .tab-view.active { display: block; }
+  .page-pad { padding: 16px; }
+  .page-title { font-size: 19px; font-weight: 700; margin-bottom: 14px; color: #f1f5f9; }
+  .info-card { background: rgba(6, 9, 19, 0.92); border: 1px solid rgba(37, 99, 235, 0.2); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .input-field { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(37, 99, 235, 0.28); background: #060913; color: #e2e8f0; margin-bottom: 10px; font-size: 13px; outline: none; }
+  .time-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .time-tab { flex: 1; padding: 11px 8px; border-radius: 10px; border: 1px solid rgba(37, 99, 235, 0.25); background: #060913; color: #94a3b8; font-size: 12px; font-weight: 600; text-align: center; }
+  .time-tab.active { background: linear-gradient(180deg, #1d4ed8 0%, #102a6e 100%); border-color: #356fe8; color: #fff; }
+  .order-item-card { background: linear-gradient(180deg, #080d1c 0%, #050811 100%); border: 1px solid rgba(37, 99, 235, 0.28); border-radius: 13px; padding: 12px 14px; margin-bottom: 10px; }
+  .order-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .order-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(37, 99, 235, 0.22); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+  .order-sum { font-size: 14px; font-weight: 800; color: #ffffff; }
+  .order-meta { font-size: 12px; color: #94a3b8; line-height: 1.45; }
+</style>
+</head>
+
+
+
+
+<body>
+
+<div class="ambient-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="toast" id="toastBox">Добавлено в корзину</div>
+
+<div class="overlay-screen" id="ageGate">
+  <div class="age-circle">18+</div>
+  <div class="screen-title">Подтвердите ваш возраст</div>
+  <div class="screen-desc">Каталог NateVape предназначен для ознакомления с ассортиментом и оформления заказов для лиц старше 18 лет.</div>
+  <button class="btn-main tap" onclick="goToMethodScreen()">Мне исполнилось 18 лет</button>
+</div>
+
+<div class="overlay-screen hidden-screen" id="methodScreen" style="display: none;">
+  <div class="method-back-row" id="methodBackRow">
+    <button class="arrow-back-btn tap" onclick="resetMethodChoice()">← Назад</button>
+  </div>
+  <div class="screen-title" id="methodScreenTitle">Способ получения</div>
+  <div class="screen-desc" id="methodScreenDesc" style="margin-bottom: 18px;">Выберите удобный вариант получения заказа в NateVape</div>
+
+  <button class="btn-ghost tap" id="choosePickupBtn" style="margin-bottom: 10px;" onclick="openPickupChoice()">Точки самовывоза</button>
+  <div class="pickup-grid" id="startPickupPoints" style="display: none;"></div>
+
+  <button class="btn-ghost tap" id="chooseDeliveryBtn" onclick="openDeliveryChoice()">Доставка курьером</button>
+  <div id="startDeliveryBox" style="display: none; width: 100%; max-width: 330px;">
+    <div class="delivery-fee-note">Стоимость доставки курьером — 3.00 BYN</div>
+    <input type="text" class="input-field" id="startDeliveryAddress" placeholder="Введите адрес доставки...">
+    <button class="btn-main tap" style="max-width: 100%;" onclick="confirmInitialDelivery()">Продолжить</button>
+  </div>
+
+  <div class="schedule-minimal">
+    Будни: 10:00 – 22:00 • Выходные: 11:00 – 23:00
+  </div>
+</div>
+
+<div class="tab-view active" id="viewCatalog">
+  <div class="header">
+    <div class="brand-top">
+      <div class="tap" onclick="backToCategories()">Nate<span>Vape</span></div>
+      <div class="mode-pill tap" id="headerModePill" onclick="openMethodScreenAgain()">Точки самовывоза</div>
+    </div>
+    <input type="text" class="search" id="searchInput" placeholder="Поиск по вкусу или бренду..." oninput="handleSearch()">
+    <div class="nav-bar" id="navBar" style="display: none;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="back-btn tap" onclick="backToCategories()">← Категории</button>
+        <span style="font-weight:700; font-size:14px;" id="currentCatTitle"></span>
+      </div>
+      <button class="sort-btn tap" id="sortToggleBtn" onclick="toggleSort()">⇅ Цена</button>
+    </div>
+  </div>
+
+  <div class="promo-banner anim-item" id="promoBanner">
+    <div class="promo-tag">NateVape Store</div>
+    <div class="promo-title">Свежее поступление вкусов</div>
+    <div class="promo-sub">Выбирайте любимые позиции и оформляйте заказ на удобную точку или доставку за пару кликов.</div>
+  </div>
+
+  <div class="brand-chips" id="brandChips" style="display: none;"></div>
+  <div class="cat-grid" id="categoryGrid"></div>
+  <div class="grid" id="productGrid" style="display: none;"></div>
+</div>
+
+
+
+
+
+
+
+<div class="tab-view" id="viewCart">
+  <div class="page-pad">
+    <div class="page-title anim-item">Корзина</div>
+    <div id="cartEmpty" class="anim-item" style="text-align:center; color:#64748b; padding: 50px 10px; font-size:13px;">
+      <p style="margin-bottom: 16px;">Ваша корзина пока пуста</p>
+      <button class="back-btn tap" onclick="switchTab('catalog')">Перейти в каталог</button>
+    </div>
+    <div id="cartContent" style="display: none;">
+      <div id="cartItemsList" style="margin-bottom: 14px;"></div>
+      <div class="info-card anim-item" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="font-size: 11px; color: #64748b; font-weight: 600;">Выбранный способ:</div>
+          <div style="font-size: 13px; font-weight: 700; color: #f1f5f9; margin-top: 2px;" id="cartSummaryMethod">Самовывоз: Континент</div>
+          <div style="font-size: 11px; color: #60a5fa; font-weight: 600; margin-top: 3px; display: none;" id="cartDeliveryFeeLine">+ 3.00 BYN за доставку включено в итог</div>
+        </div>
+        <button class="back-btn tap" onclick="openMethodScreenAgain()">Изменить</button>
+      </div>
+      <div class="anim-item" style="font-size: 12px; color: #94a3b8; font-weight: 600; margin-bottom: 8px;">Когда удобно получить:</div>
+      <div class="time-tabs anim-item">
+        <button class="time-tab tap active" id="timeAsap" onclick="setOrderTime('Как можно скорее')">Как можно скорее</button>
+        <button class="time-tab tap" id="timeCustom" onclick="setOrderTime('Договориться по времени')">Договориться по времени</button>
+      </div>
+      <input type="text" class="input-field anim-item" id="orderComment" placeholder="Комментарий к заказу (необязательно)...">
+      <button class="btn-main tap anim-item" style="max-width: 100%; margin-top: 4px;" onclick="submitOrder()">Оформить заказ (<span id="modalTotal">0.00</span> BYN)</button>
+    </div>
+  </div>
+</div>
+
+<div class="tab-view" id="viewFav">
+  <div class="page-pad">
+    <div class="page-title anim-item">Избранное</div>
+    <div id="favEmpty" class="anim-item" style="text-align:center; color:#64748b; padding: 50px 10px; font-size:13px;">
+      <p style="margin-bottom: 16px;">Нажмите на сердечко в карточке товара, чтобы сохранить его сюда</p>
+      <button class="back-btn tap" onclick="switchTab('catalog')">Перейти в каталог</button>
+    </div>
+  </div>
+  <div class="grid" id="favGrid"></div>
+</div>
+
+<div class="tab-view" id="viewProfile">
+  <div class="page-pad">
+    <div class="page-title anim-item">Профиль</div>
+    <div class="info-card anim-item" style="display:flex; align-items:center; gap:12px;">
+      <div style="width:44px; height:44px; border-radius:50%; background:linear-gradient(180deg,#1d4ed8,#102a6e); border:1px solid #356fe8; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px;" id="userAvatar">NV</div>
+      <div>
+        <div style="font-weight:700; font-size:15px;" id="userName">Гость NateVape</div>
+        <div style="font-size:12px; color:#3b82f6; font-weight:500;">Возраст 18+ подтвержден</div>
+      </div>
+    </div>
+    <div class="anim-item" style="font-weight:700; margin: 16px 0 10px; font-size:15px; color:#f1f5f9;">Мои последние заказы</div>
+    <div id="orderHistory" class="anim-item"></div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop" onclick="closeProductSheet()"></div>
+<div class="product-sheet" id="productSheet">
+  <div class="sheet-handle"></div>
+  <div style="display:flex; gap:14px; align-items:center; margin-bottom:14px;">
+    <div class="img-box" style="width:86px; height:86px; margin-bottom:0; flex-shrink:0;" id="sheetIcon"></div>
+    <div>
+      <div class="brand" id="sheetBrand"></div>
+      <div style="font-size:17px; font-weight:800; color:#fff; margin:2px 0;" id="sheetTitle"></div>
+      <div style="font-size:12px; color:#94a3b8; font-weight:500;" id="sheetSpecs"></div>
+    </div>
+  </div>
+  <div style="font-size:13px; color:#cbd5e1; line-height:1.5; margin-bottom:18px;" id="sheetDesc"></div>
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+    <div style="font-size:18px; font-weight:800; color:#fff;" id="sheetPrice"></div>
+    <button class="btn-main tap" style="max-width:200px; padding:13px;" id="sheetAddBtn">Добавить в корзину</button>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-catalog" onclick="switchTab('catalog')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="7" height="8" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></svg>
+    <span>Каталог</span>
+  </button>
+  <button class="nav-item" id="nav-cart" onclick="switchTab('cart')">
+    <span class="nav-badge" id="badgeCart">0</span>
+    <svg viewBox="0 0 24 24" id="cartNavIcon"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 7H6"/></svg>
+    <span>Корзина</span>
+  </button>
+  <button class="nav-item" id="nav-fav" onclick="switchTab('fav')">
+    <span class="nav-badge" id="badgeFav">0</span>
+    <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.8-9.5-9.5C.8 7.1 3.6 3.5 7.3 3.5c2.1 0 3.8 1.1 4.7 2.6.9-1.5 2.6-2.6 4.7-2.6 3.7 0 6.5 3.6 4.8 7.5-2 4.7-9.5 9.5-9.5 9.5z"/></svg>
+    <span>Избранное</span>
+  </button>
+  <button class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 5-6 8-6s6.2 2 8 6"/></svg>
+    <span>Профиль</span>
+  </button>
+</nav>
+
+
+
+
+
+<script src="https://telegram.org"></script>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.expand();
+  if (tg.setHeaderColor) tg.setHeaderColor('#020308');
+  if (tg.setBackgroundColor) tg.setBackgroundColor('#020308');
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u) {
+    document.getElementById("userName").innerText = u.first_name + (u.last_name ? " " + u.last_name : "");
+    document.getElementById("userAvatar").innerText = u.first_name.slice(0, 2).toUpperCase();
+  }
+}
+
+const ICONS = {
+  "Жидкости": '<svg viewBox="0 0 100 100" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="33" y="42" width="34" height="46" rx="6" fill="#08122b"/><rect x="37" y="50" width="26" height="28" rx="3" fill="#1d4ed8" stroke="none"/><path d="M50 56c-4 6-6 9-6 12a6 6 0 0 0 12 0c0-3-2-6-6-12z" fill="#93c5fd" stroke="none"/><path d="M37 42v-7h26v7" fill="#0d1e4a"/><path d="M42 35v-6h16v6" fill="#1e40af"/><path d="M47 29l2-13h2l2 13" fill="#60a5fa"/></svg>',
+  "Одноразки": '<svg viewBox="0 0 100 100" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 26h14v-11c0-2 2-3 4-3h4c2 0 4 1 4 3v11h4" fill="#1d4ed8"/><rect x="32" y="26" width="36" height="60" rx="10" fill="#08122b"/><rect x="38" y="34" width="24" height="36" rx="5" fill="#040814" stroke="#3b82f6"/><path d="M45 48h10M45 55h7" stroke="#93c5fd" stroke-width="2"/><circle cx="50" cy="78" r="2.8" fill="#60a5fa" stroke="none"/></svg>',
+  "POD-системы": '<svg viewBox="0 0 100 100" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M40 34l3-17c1-2 2-3 4-3h6c2 0 3 1 4 3l3 17H40z" fill="#1d4ed8"/><rect x="39" y="34" width="22" height="54" rx="5" fill="#08122b"/><circle cx="50" cy="49" r="4.5" fill="#1e40af" stroke="#93c5fd"/><rect x="46" y="61" width="8" height="16" rx="3" stroke="#3b82f6" stroke-width="1.6"/><line x1="46" y1="83" x2="54" y2="83" stroke="#93c5fd"/></svg>',
+  "Картриджи": '<svg viewBox="0 0 100 100" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 42l5-21c1-3 3-4 6-4h6c3 0 5 1 6 4l5 21H36z" fill="#1d4ed8"/><path d="M33 42h34v34c0 4-3 6-6 6H39c-3 0-6-2-6-6V42z" fill="#08122b"/><rect x="45" y="48" width="10" height="22" rx="2" fill="#0f296e" stroke="#93c5fd"/><circle cx="41" cy="85" r="2.5" fill="#93c5fd" stroke="none"/><circle cx="59" cy="85" r="2.5" fill="#93c5fd" stroke="none"/></svg>',
+  "Испарители": '<svg viewBox="0 0 100 100" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="16" width="20" height="8" rx="2" fill="#1d4ed8"/><rect x="35" y="24" width="30" height="48" rx="3" fill="#08122b"/><line x1="35" y1="32" x2="65" y2="32" stroke="#93c5fd" stroke-width="2.5"/><line x1="35" y1="64" x2="65" y2="64" stroke="#93c5fd" stroke-width="2.5"/><path d="M43 40l14 16M57 40L43 56" stroke="#3b82f6" stroke-width="2"/><rect x="41" y="72" width="18" height="10" rx="2" fill="#1d4ed8"/></svg>',
+  "Снюс": '<svg viewBox="0 0 100 100" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="52" r="32" fill="#08122b"/><circle cx="50" cy="52" r="25" fill="#102866" stroke="#3b82f6"/><circle cx="50" cy="52" r="14" fill="#060d21" stroke="#93c5fd"/><rect x="43" y="47" width="14" height="10" rx="3" fill="#2563eb" stroke="#bfdbfe" stroke-width="1.5"/></svg>'
+};
+
+const PICKUP_POINTS = ["Континент", "McDonald's", "Трио", "Зеленая Гура", "ул. Правды 60а", "Марко-Сити"];
+const DELIVERY_FEE = 3.0;
+
+const PRODUCTS = [
+  { id: 1, cat: "Жидкости", brand: "Brusko", name: "Ягодный микс", specs: "30 мл", strength: "20 мг", price: 15.0, desc: "Насыщенный микс лесных ягод с легкой сладостью на вдохе." },
+  { id: 2, cat: "Жидкости", brand: "Husky", name: "Тропический лед", specs: "30 мл", strength: "20 мг Hard", price: 18.5, desc: "Спелое манго и маракуйя с фирменным арктическим холодком." },
+  { id: 3, cat: "Жидкости", brand: "Duall", name: "Клубника киви", specs: "30 мл", strength: "20 мг", price: 14.0, desc: "Классическое сочетание сладкой садовой клубники и кислинки киви." },
+  { id: 4, cat: "Одноразки", brand: "Elf Bar", name: "BC5000 Арбуз", specs: "5000 затяжек", strength: "20 мг", price: 35.0, desc: "Перезаряжаемое устройство с портом Type-C и сочным вкусом спелого арбуза." },
+  { id: 5, cat: "Одноразки", brand: "Lost Mary", name: "BM5000 Вишня", specs: "5000 затяжек", strength: "20 мг", price: 36.0, desc: "Компактный корпус с ярким вкусом спелой вишни и мягкой затяжкой." },
+  { id: 6, cat: "POD-системы", brand: "Vaporesso", name: "XROS 3 Mini", specs: "Черный, 1000 mAh", strength: "", price: 65.0, desc: "Надежная POD-система с аккумулятором 1000 мАч и отличной вкусопередачей." },
+  { id: 7, cat: "Картриджи", brand: "Vaporesso", name: "Картридж XROS", specs: "0.8 Ом (1 шт)", strength: "", price: 12.0, desc: "Сменный картридж на сетке с верхней заправкой для всей линейки XROS." },
+  { id: 8, cat: "Испарители", brand: "Voopoo", name: "Испаритель PnP-VM1", specs: "0.3 Ом (1 шт)", strength: "", price: 11.0, desc: "Оригинальный сетчатый испаритель для устройств серии Drag и Vinci." },
+  { id: 9, cat: "Снюс", brand: "Siberia", name: "White Dry", specs: "16 г", strength: "43 мг", price: 22.0, desc: "Классические белые порционные пакетики с освежающим мятным вкусом." }
+];
+
+const CATEGORY_NAMES = ["Жидкости", "Одноразки", "POD-системы", "Картриджи", "Испарители", "Снюс"];
+let currentCat = null, currentBrand = "Все", sortOrder = "none";
+let cart = {};
+let favorites = JSON.parse(localStorage.getItem("nv_fav") || "[]");
+let deliveryMethod = "Самовывоз";
+let selectedPoint = PICKUP_POINTS[0];
+let deliveryAddress = "";
+let orderTime = "Как можно скорее";
+
+let toastTimer = null;
+function showToast(msg) {
+  const box = document.getElementById("toastBox");
+  box.textContent = msg;
+  box.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { box.classList.remove("show"); }, 1800);
+}
+
+function haptic() { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light"); }
+
+function flyToCart(sourceEl) {
+  if (!sourceEl) return;
+  const startRect = sourceEl.getBoundingClientRect();
+  const targetEl = document.getElementById("cartNavIcon");
+  const endRect = targetEl.getBoundingClientRect();
+  const dot = document.createElement("div");
+  dot.className = "fly-dot";
+  dot.style.left = (startRect.left + startRect.width / 2 - 6) + "px";
+  dot.style.top = (startRect.top + startRect.height / 2 - 6) + "px";
+  document.body.appendChild(dot);
+
+  requestAnimationFrame(function() {
+    dot.style.left = (endRect.left + endRect.width / 2 - 6) + "px";
+    dot.style.top = (endRect.top + endRect.height / 2 - 6) + "px";
+    dot.style.transform = "scale(0.5)";
+    dot.style.opacity = "0.2";
+  });
+
+  setTimeout(function() {
+    dot.remove();
+    targetEl.classList.remove("cart-bounce");
+    void targetEl.offsetWidth;
+    targetEl.classList.add("cart-bounce");
+  }, 540);
+}
+
+function showScreen(el) {
+  el.style.display = "flex";
+  el.classList.add("entering");
+  requestAnimationFrame(function() { el.classList.remove("entering", "hidden-screen"); });
+}
+function hideScreen(el, cb) {
+  el.classList.add("hidden-screen");
+  setTimeout(function() { el.style.display = "none"; if (cb) cb(); }, 380);
+}
+
+function goToMethodScreen() {
+  haptic();
+  resetMethodChoice();
+  hideScreen(document.getElementById("ageGate"), function() { showScreen(document.getElementById("methodScreen")); });
+}
+
+function openMethodScreenAgain() {
+  haptic();
+  resetMethodChoice();
+  showScreen(document.getElementById("methodScreen"));
+}
+
+function resetMethodChoice() {
+  document.getElementById("methodBackRow").style.display = "none";
+  document.getElementById("methodScreenTitle").textContent = "Способ получения";
+  document.getElementById("methodScreenDesc").style.display = "block";
+  document.getElementById("choosePickupBtn").style.display = "block";
+  document.getElementById("chooseDeliveryBtn").style.display = "block";
+  document.getElementById("startPickupPoints").style.display = "none";
+  document.getElementById("startDeliveryBox").style.display = "none";
+}
+
+function openPickupChoice() {
+  haptic();
+  document.getElementById("methodBackRow").style.display = "flex";
+  document.getElementById("methodScreenTitle").textContent = "Точки самовывоза";
+  document.getElementById("methodScreenDesc").style.display = "none";
+  document.getElementById("choosePickupBtn").style.display = "none";
+  document.getElementById("chooseDeliveryBtn").style.display = "none";
+  document.getElementById("startDeliveryBox").style.display = "none";
+
+  const box = document.getElementById("startPickupPoints");
+  box.innerHTML = "";
+  PICKUP_POINTS.forEach(function(pt, i) {
+    const btn = document.createElement("button");
+    btn.className = "point-btn tap anim-item";
+    btn.style.animationDelay = (i * 0.04) + "s";
+    btn.textContent = pt;
+    btn.onclick = function() { selectInitialPickup(pt); };
+    box.appendChild(btn);
+  });
+  box.style.display = "grid";
+}
+
+function openDeliveryChoice() {
+  haptic();
+  document.getElementById("methodBackRow").style.display = "flex";
+  document.getElementById("methodScreenTitle").textContent = "Доставка курьером";
+  document.getElementById("methodScreenDesc").style.display = "none";
+  document.getElementById("choosePickupBtn").style.display = "none";
+  document.getElementById("chooseDeliveryBtn").style.display = "none";
+  document.getElementById("startPickupPoints").style.display = "none";
+  document.getElementById("startDeliveryBox").style.display = "block";
+}
+
+function selectInitialPickup(pt) {
+  haptic();
+  deliveryMethod = "Самовывоз";
+  selectedPoint = pt;
+  hideScreen(document.getElementById("methodScreen"), function() {
+    updateModeUI();
+    renderCategories();
+    if (document.getElementById("viewCart").classList.contains("active")) renderCartTab();
+  });
+}
+
+function confirmInitialDelivery() {
+  haptic();
+  const addr = document.getElementById("startDeliveryAddress").value.trim();
+  if (!addr) { showToast("Укажите адрес доставки!"); return; }
+  deliveryMethod = "Доставка";
+  deliveryAddress = addr;
+  hideScreen(document.getElementById("methodScreen"), function() {
+    updateModeUI();
+    renderCategories();
+    if (document.getElementById("viewCart").classList.contains("active")) renderCartTab();
+  });
+}
+
+function openProductSheet(id) {
+  haptic();
+  const p = PRODUCTS.find(function(x) { return x.id === id; });
+  if (!p) return;
+  document.getElementById("sheetIcon").innerHTML = ICONS[p.cat];
+  document.getElementById("sheetBrand").textContent = p.brand;
+  document.getElementById("sheetTitle").textContent = p.name;
+  document.getElementById("sheetSpecs").textContent = p.specs + (p.strength ? " • Крепость: " + p.strength : "");
+  document.getElementById("sheetDesc").textContent = p.desc || "";
+  document.getElementById("sheetPrice").textContent = p.price.toFixed(2) + " BYN";
+  document.getElementById("sheetAddBtn").onclick = function(e) { changeQty(p.id, 1, e.currentTarget); closeProductSheet(); };
+  document.getElementById("sheetBackdrop").classList.add("open");
+  requestAnimationFrame(function() { document.getElementById("productSheet").classList.add("open"); });
+}
+
+function closeProductSheet() {
+  document.getElementById("productSheet").classList.remove("open");
+  document.getElementById("sheetBackdrop").classList.remove("open");
+}
+
+
+
+
+function updateModeUI() {
+  const isDel = deliveryMethod === "Доставка";
+  const label = isDel ? "Доставка: " + deliveryAddress : "Самовывоз: " + selectedPoint;
+  document.getElementById("headerModePill").textContent = isDel ? "Доставка (3 BYN)" : "Самовывоз: " + selectedPoint;
+  document.getElementById("cartSummaryMethod").textContent = label;
+  document.getElementById("cartDeliveryFeeLine").style.display = isDel ? "block" : "none";
+}
+
+function setOrderTime(t) {
+  haptic();
+  orderTime = t;
+  document.getElementById("timeAsap").classList.toggle("active", t === "Как можно скорее");
+  document.getElementById("timeCustom").classList.toggle("active", t === "Договориться по времени");
+}
+
+function toggleSort() {
+  haptic();
+  const btn = document.getElementById("sortToggleBtn");
+  if (sortOrder === "none" || sortOrder === "desc") {
+    sortOrder = "asc";
+    btn.textContent = "↑ Сначала дешевле";
+    btn.classList.add("active");
+  } else {
+    sortOrder = "desc";
+    btn.textContent = "↓ Сначала дороже";
+    btn.classList.add("active");
+  }
+  renderProducts();
+}
+
+function resetSort() {
+  sortOrder = "none";
+  const btn = document.getElementById("sortToggleBtn");
+  btn.textContent = "⇅ Цена";
+  btn.classList.remove("active");
+}
+
+function switchTab(tab) {
+  haptic();
+  document.querySelectorAll(".tab-view").forEach(function(el) { el.classList.remove("active"); });
+  document.querySelectorAll(".nav-item").forEach(function(el) { el.classList.remove("active"); });
+  document.getElementById("nav-" + tab).classList.add("active");
+
+  if (tab === "catalog") {
+    document.getElementById("viewCatalog").classList.add("active");
+    backToCategories(true);
+  } else if (tab === "cart") {
+    document.getElementById("viewCart").classList.add("active");
+    renderCartTab();
+  } else if (tab === "fav") {
+    document.getElementById("viewFav").classList.add("active");
+    renderFavTab();
+  } else if (tab === "profile") {
+    document.getElementById("viewProfile").classList.add("active");
+    renderHistory();
+  }
+}
+
+function updateBadges() {
+  let cartCount = 0;
+  for (const qty of Object.values(cart)) cartCount += qty;
+  const bCart = document.getElementById("badgeCart");
+  bCart.style.display = cartCount > 0 ? "flex" : "none";
+  bCart.textContent = cartCount;
+  const bFav = document.getElementById("badgeFav");
+  bFav.style.display = favorites.length > 0 ? "flex" : "none";
+  bFav.textContent = favorites.length;
+}
+
+function pluralGoods(n) {
+  if (n % 10 === 1 && n % 100 !== 11) return n + " товар";
+  const m10 = n % 10, m100 = n % 100;
+  if ((m10 === 2 || m10 === 3 || m10 === 4) && !(m100 === 12 || m100 === 13 || m100 === 14)) return n + " товара";
+  return n + " товаров";
+}
+
+function renderCategories() {
+  document.getElementById("promoBanner").style.display = "block";
+  document.getElementById("brandChips").style.display = "none";
+  const grid = document.getElementById("categoryGrid");
+  grid.innerHTML = "";
+  CATEGORY_NAMES.forEach(function(name, i) {
+    const count = PRODUCTS.filter(function(p) { return p.cat === name; }).length;
+    const card = document.createElement("div");
+    card.className = "cat-card tap anim-item";
+    card.style.animationDelay = (i * 0.05) + "s";
+    card.onclick = function() { openCategory(name); };
+
+    const art = document.createElement("div");
+    art.className = "cat-art";
+    art.innerHTML = ICONS[name];
+
+    const title = document.createElement("div");
+    title.className = "cat-name";
+    title.textContent = name;
+
+    const cnt = document.createElement("div");
+    cnt.className = "cat-count";
+    cnt.textContent = pluralGoods(count);
+
+    card.appendChild(art);
+    card.appendChild(title);
+    card.appendChild(cnt);
+    grid.appendChild(card);
+  });
+}
+
+function openCategory(catName) {
+  haptic();
+  currentCat = catName;
+  currentBrand = "Все";
+  resetSort();
+  document.getElementById("searchInput").value = "";
+  document.getElementById("promoBanner").style.display = "none";
+  document.getElementById("categoryGrid").style.display = "none";
+  document.getElementById("productGrid").style.display = "grid";
+  document.getElementById("navBar").style.display = "flex";
+  document.getElementById("currentCatTitle").textContent = catName;
+  renderBrandChips();
+  renderProducts();
+}
+
+function renderBrandChips() {
+  const catItems = PRODUCTS.filter(function(p) { return p.cat === currentCat; });
+  const brands = ["Все"].concat(Array.from(new Set(catItems.map(function(p) { return p.brand; }))));
+  const box = document.getElementById("brandChips");
+  if (brands.length <= 2) { box.style.display = "none"; return; }
+  box.style.display = "flex";
+  box.innerHTML = "";
+  brands.forEach(function(b) {
+    const btn = document.createElement("button");
+    btn.className = "chip tap" + (b === currentBrand ? " active" : "");
+    btn.textContent = b;
+    btn.onclick = function() { selectBrand(b); };
+    box.appendChild(btn);
+  });
+}
+
+function selectBrand(b) {
+  haptic();
+  currentBrand = b;
+  renderBrandChips();
+  renderProducts();
+}
+
+function backToCategories(silent) {
+  if (!silent) haptic();
+  currentCat = null;
+  currentBrand = "Все";
+  resetSort();
+  document.getElementById("searchInput").value = "";
+  document.getElementById("productGrid").style.display = "none";
+  document.getElementById("navBar").style.display = "none";
+  document.getElementById("brandChips").style.display = "none";
+  document.getElementById("categoryGrid").style.display = "grid";
+  renderCategories();
+}
+
+function handleSearch() {
+  const q = document.getElementById("searchInput").value.trim();
+  if (q.length > 0) {
+    document.getElementById("promoBanner").style.display = "none";
+    document.getElementById("brandChips").style.display = "none";
+    document.getElementById("categoryGrid").style.display = "none";
+    document.getElementById("productGrid").style.display = "grid";
+    document.getElementById("navBar").style.display = "flex";
+    document.getElementById("currentCatTitle").textContent = currentCat ? currentCat : "Поиск";
+    renderProducts();
+  } else if (!currentCat) { backToCategories(true); } else { renderBrandChips(); renderProducts(); }
+}
+
+function createProductElement(p, idx) {
+  const qty = cart[p.id] || 0;
+  const isFav = favorites.includes(p.id);
+  const card = document.createElement("div");
+  card.className = "card anim-item";
+  if (typeof idx === "number") card.style.animationDelay = (idx * 0.04) + "s";
+
+  if (p.strength) {
+    const st = document.createElement("div");
+    st.className = "strength-badge";
+    st.textContent = p.strength;
+    card.appendChild(st);
+  }
+
+  const fav = document.createElement("button");
+  fav.className = "fav-btn tap" + (isFav ? " active" : "");
+  fav.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.8-9.5-9.5C.8 7.1 3.6 3.5 7.3 3.5c2.1 0 3.8 1.1 4.7 2.6.9-1.5 2.6-2.6 4.7-2.6 3.7 0 6.5 3.6 4.8 7.5-2 4.7-9.5 9.5-9.5 9.5z"/></svg>';
+  fav.onclick = function() { toggleFav(p.id); };
+  card.appendChild(fav);
+
+  const imgBox = document.createElement("div");
+  imgBox.className = "img-box";
+  imgBox.innerHTML = ICONS[p.cat];
+  imgBox.onclick = function() { openProductSheet(p.id); };
+  card.appendChild(imgBox);
+
+  const brand = document.createElement("div");
+  brand.className = "brand";
+  brand.textContent = p.brand;
+  card.appendChild(brand);
+
+  const title = document.createElement("div");
+  title.className = "title";
+  title.textContent = p.name;
+  title.onclick = function() { openProductSheet(p.id); };
+  card.appendChild(title);
+
+  const specs = document.createElement("div");
+  specs.className = "specs";
+  specs.textContent = p.specs;
+  card.appendChild(specs);
+
+  const bottom = document.createElement("div");
+  bottom.className = "bottom-row";
+
+  const price = document.createElement("div");
+  price.className = "price";
+  price.textContent = p.price.toFixed(2) + " BYN";
+  bottom.appendChild(price);
+
+  if (qty === 0) {
+    const addBtn = document.createElement("button");
+    addBtn.className = "add-btn tap";
+    addBtn.textContent = "+ В корзину";
+    addBtn.onclick = function(e) { changeQty(p.id, 1, e.currentTarget); };
+    bottom.appendChild(addBtn);
+  } else {
+    const qBox = document.createElement("div");
+    qBox.className = "qty-box";
+    const minus = document.createElement("button");
+    minus.className = "qty-btn tap";
+    minus.textContent = "−";
+    minus.onclick = function() { changeQty(p.id, -1); };
+    const val = document.createElement("span");
+    val.textContent = qty;
+    const plus = document.createElement("button");
+    plus.className = "qty-btn tap";
+    plus.textContent = "+";
+    plus.onclick = function(e) { changeQty(p.id, 1, e.currentTarget); };
+    qBox.appendChild(minus);
+    qBox.appendChild(val);
+    qBox.appendChild(plus);
+    bottom.appendChild(qBox);
+  }
+
+  card.appendChild(bottom);
+  return card;
+}
+
+function renderProducts() {
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  let filtered = PRODUCTS.filter(function(p) {
+    return (!currentCat || p.cat === currentCat) &&
+      (currentBrand === "Все" || p.brand === currentBrand) &&
+      (p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q));
+  });
+  if (sortOrder === "asc") filtered.sort(function(a, b) { return a.price - b.price; });
+  else if (sortOrder === "desc") filtered.sort(function(a, b) { return b.price - a.price; });
+
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = "";
+  filtered.forEach(function(p, i) { grid.appendChild(createProductElement(p, i)); });
+}
+
+function toggleFav(id) {
+  haptic();
+  if (favorites.includes(id)) {
+    favorites = favorites.filter(function(x) { return x !== id; });
+    showToast("Удалено из избранного");
+  } else {
+    favorites.push(id);
+    showToast("Сохранено в избранное");
+  }
+  localStorage.setItem("nv_fav", JSON.stringify(favorites));
+  updateBadges();
+
+
+  if (document.getElementById("viewCatalog").classList.contains("active")) renderProducts();
+if (document.getElementById("viewFav").classList.contains("active")) renderFavTab();
+}
+function renderFavTab() {
+const list = PRODUCTS.filter(function(p) { return favorites.includes(p.id); });
+document.getElementById("favEmpty").style.display = list.length === 0 ? "block" : "none";
+const grid = document.getElementById("favGrid");
+grid.innerHTML = "";
+list.forEach(function(p, i) { grid.appendChild(createProductElement(p, i)); });
+}
+function changeQty(id, delta, btnEl) {
+haptic();
+const prev = cart[id] || 0;
+cart[id] = prev + delta;
+if (cart[id] <= 0) {
+delete cart[id];
+} else if (delta > 0) {
+flyToCart(btnEl);
+if (prev === 0) showToast("Добавлено в корзину");
+}
+updateBadges();
+if (document.getElementById("viewCatalog").classList.contains("active")) renderProducts();
+if (document.getElementById("viewFav").classList.contains("active")) renderFavTab();
+if (document.getElementById("viewCart").classList.contains("active")) renderCartTab();
+}
+function renderCartTab() {
+let itemsTotal = 0;
+const listEl = document.getElementById("cartItemsList");
+listEl.innerHTML = "";
+const entries = Object.entries(cart);
+entries.forEach(function(pair) {
+const id = pair[0], qty = pair[1];
+const p = PRODUCTS.find(function(x) { return x.id == id; });
+const sub = p.price * qty;
+itemsTotal += sub;
+const row = document.createElement("div");
+row.className = "anim-item";
+row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(37,99,235,0.2);";
+const info = document.createElement("div");
+const b = document.createElement("b");
+b.style.fontSize = "13px";
+b.textContent = p.brand + " " + p.name;
+const br = document.createElement("br");
+const sm = document.createElement("small");
+sm.style.cssText = "color:#64748b; font-size:11px;";
+sm.textContent = p.specs + (p.strength ? " • " + p.strength : "") + " • " + sub.toFixed(2) + " BYN";
+info.appendChild(b);
+info.appendChild(br);
+info.appendChild(sm);
+const qBox = document.createElement("div");
+qBox.className = "qty-box";
+const minus = document.createElement("button");
+minus.className = "qty-btn tap";
+minus.textContent = "−";
+minus.onclick = function() { changeQty(p.id, -1); };
+const val = document.createElement("span");
+val.textContent = qty;
+const plus = document.createElement("button");
+plus.className = "qty-btn tap";
+plus.textContent = "+";
+plus.onclick = function() { changeQty(p.id, 1); };
+qBox.appendChild(minus);
+qBox.appendChild(val);
+qBox.appendChild(plus);
+row.appendChild(info);
+row.appendChild(qBox);
+listEl.appendChild(row);
+});
+const finalTotal = itemsTotal + (deliveryMethod === "Доставка" ? DELIVERY_FEE : 0);
+document.getElementById("cartEmpty").style.display = entries.length ? "none" : "block";
+document.getElementById("cartContent").style.display = entries.length ? "block" : "none";
+document.getElementById("modalTotal").textContent = finalTotal.toFixed(2);
+updateModeUI();
+}
+function submitOrder() {
+haptic();
+const comment = document.getElementById("orderComment").value.trim();
+const placeInfo = deliveryMethod === "Самовывоз" ? "Точка: " + selectedPoint : "Адрес: " + deliveryAddress + " (доставка 3.00 BYN)";
+const fullDetails = placeInfo + " | Время: " + orderTime + (comment ? " | Комментарий: " + comment : "");
+let items = [], itemsTotal = 0, summaryNames = [];
+for (const [id, qty] of Object.entries(cart)) {
+const p = PRODUCTS.find(function(x) { return x.id == id; });
+items.push({ name: p.brand + " " + p.name + " (" + p.specs + ")", qty: qty, price: p.price });
+summaryNames.push(p.brand + " " + p.name + " ×" + qty);
+itemsTotal += p.price * qty;
+}
+const finalTotal = itemsTotal + (deliveryMethod === "Доставка" ? DELIVERY_FEE : 0);
+const hist = JSON.parse(localStorage.getItem("nv_orders") || "[]");
+hist.unshift({
+date: new Date().toLocaleDateString(),
+total: finalTotal.toFixed(2),
+type: deliveryMethod,
+place: deliveryMethod === "Самовывоз" ? selectedPoint : deliveryAddress,
+time: orderTime,
+items: summaryNames.join(", ")
+});
+localStorage.setItem("nv_orders", JSON.stringify(hist.slice(0, 6)));
+if (tg) tg.sendData(JSON.stringify({ method: deliveryMethod, address: fullDetails, items: items, total: finalTotal }));
+else { showToast("Заказ успешно оформлен!"); cart = {}; document.getElementById("orderComment").value = ""; updateBadges(); renderCartTab(); }
+}
+function renderHistory() {
+const hist = JSON.parse(localStorage.getItem("nv_orders") || "[]");
+const box = document.getElementById("orderHistory");
+box.innerHTML = "";
+if (!hist.length) {
+const empty = document.createElement("div");
+empty.className = "info-card";
+empty.style.cssText = "text-align:center; color:#64748b; font-size:13px;";
+empty.textContent = "У вас пока нет оформленных заказов";
+box.appendChild(empty);
+return;
+}
+hist.forEach(function(o, i) {
+const card = document.createElement("div");
+card.className = "order-item-card anim-item";
+card.style.animationDelay = (i * 0.05) + "s";
+const top = document.createElement("div");
+top.className = "order-top-row";
+const badge = document.createElement("span");
+badge.className = "order-badge";
+badge.textContent = o.type + " • " + o.date;
+const sum = document.createElement("span");
+sum.className = "order-sum";
+sum.textContent = o.total + " BYN";
+top.appendChild(badge);
+top.appendChild(sum);
+card.appendChild(top);
+const meta = document.createElement("div");
+meta.className = "order-meta";
+meta.textContent = "📍 " + o.place + " (" + o.time + ")";
+card.appendChild(meta);
+if (o.items) {
+const itemsEl = document.createElement("div");
+itemsEl.style.cssText = "font-size:11px; color:#64748b; margin-top:5px;";
+itemsEl.textContent = o.items;
+card.appendChild(itemsEl);
+}
+box.appendChild(card);
+});
+}
+renderCategories();
+updateBadges();
+</script>
+</body>
+</html>
