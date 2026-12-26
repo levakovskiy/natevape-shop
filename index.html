@@ -304,21 +304,29 @@ return Array.isArray(v) ? v : new Array();
   }
   syncTgUser();
   function hap(type) {
-    if (!tg || !tg.HapticFeedback) return;
-    if (type === "success") {
-      tg.HapticFeedback.notificationOccurred("success");
-    } else if (type === "select") {
-      tg.HapticFeedback.selectionChanged();
-    } else {
-      tg.HapticFeedback.impactOccurred(type || "light");
-    }
+    try {
+      if (tg && tg.HapticFeedback) {
+        if (type === "success") {
+          tg.HapticFeedback.notificationOccurred("success");
+        } else {
+          tg.HapticFeedback.impactOccurred(type || "medium");
+        }
+      } else if (window.TelegramWebviewProxy) {
+        window.TelegramWebviewProxy.postEvent("web_app_trigger_haptic_feedback", JSON.stringify({
+          type: "impact",
+          impact_style: "medium"
+        }));
+      }
+    } catch (e) {}
   }
 
-  document.addEventListener("pointerdown", function(e) {
-    if (e.target.closest(".tap, .nitem, .ibox")) {
-      hap("light");
+  function onUserTap(e) {
+    if (e.target && e.target.closest(".tap, .nitem, .ibox, button")) {
+      hap("medium");
     }
-  });
+  }
+  document.addEventListener("touchstart", onUserTap, { passive: true });
+  document.addEventListener("click", onUserTap);
 let curCat = null, curBrand = "Все", sortOrd = "none";
 let cart = {}, favs = safeArray("nv_fav");
 let method = "Самовывоз", point = POINTS.at(0), address = "", oTime = "Как можно скорее";
