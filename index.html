@@ -429,10 +429,14 @@ vProf.appendChild(club);
 const mgr = el("button", "btn-g tap", "💬 Написать менеджеру");
 mgr.style.cssText = "max-width:100%;margin-bottom:14px;border-color:rgba(59,130,246,.4);color:#93c5fd";
 mgr.onclick = function() {
-hap();
-const u = "t.me" + MANAGER;
-if (tg && tg.openTelegramLink) tg.openTelegramLink(u);
-else window.open(u, "_blank");
+  hap();
+  const cleanUser = MANAGER.replace("@", "").trim();
+  const url = "https://t.me" + "/" + cleanUser;
+  if (tg && tg.initData && tg.openTelegramLink) {
+    tg.openTelegramLink(url);
+  } else {
+    window.open(url, "_blank");
+  }
 };
 vProf.appendChild(mgr);
 const hTit = el("div", "", "Мои последние заказы");
