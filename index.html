@@ -266,7 +266,22 @@ return Array.isArray(v) ? v : new Array();
     }
   }
   syncTgUser();
-function hap() { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light"); }
+  function hap(type) {
+    if (!tg || !tg.HapticFeedback) return;
+    if (type === "success") {
+      tg.HapticFeedback.notificationOccurred("success");
+    } else if (type === "select") {
+      tg.HapticFeedback.selectionChanged();
+    } else {
+      tg.HapticFeedback.impactOccurred(type || "light");
+    }
+  }
+
+  document.addEventListener("pointerdown", function(e) {
+    if (e.target.closest(".tap, .nitem, .ibox")) {
+      hap("light");
+    }
+  });
 let curCat = null, curBrand = "Все", sortOrd = "none";
 let cart = {}, favs = safeArray("nv_fav");
 let method = "Самовывоз", point = POINTS.at(0), address = "", oTime = "Как можно скорее";
