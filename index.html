@@ -219,31 +219,29 @@ const v = JSON.parse(localStorage.getItem(key));
 return Array.isArray(v) ? v : new Array();
 } catch (e) { return new Array(); }
 }
-const tg = window.Telegram && window.Telegram.WebApp;
-let cid = localStorage.getItem("nv_cid") || String(Math.floor(1000 + Math.random() * 9000));
-localStorage.setItem("nv_cid", cid);
- let uName = "Гость NateVape", uAv = "NV", uPhoto = "";
-  if (tg) {
+ const tg = window.Telegram && window.Telegram.WebApp;
+  let cid = localStorage.getItem("nv_cid") || ("G-" + Math.floor(1000 + Math.random() * 9000));
+  let isTgLinked = false;
+  let uName = "Гость NateVape", uAv = "NV", uPhoto = "";
+
+  function syncTgUser() {
+    if (!tg) return;
+    tg.ready();
     tg.expand();
     if (tg.setHeaderColor) tg.setHeaderColor("#020308");
     const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if (u) {
+    if (u && u.id) {
+      cid = String(u.id);
+      isTgLinked = true;
+      localStorage.setItem("nv_cid", cid);
       uName = u.first_name + (u.last_name ? " " + u.last_name : "");
       uAv = u.first_name.slice(0, 2).toUpperCase();
-      if (u.id) cid = String(u.id).slice(-5);
       if (u.photo_url) uPhoto = u.photo_url;
+    } else if (!localStorage.getItem("nv_cid")) {
+      localStorage.setItem("nv_cid", cid);
     }
   }
-if (tg) {
-tg.expand();
-if (tg.setHeaderColor) tg.setHeaderColor("#020308");
-const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-if (u) {
-uName = u.first_name + (u.last_name ? " " + u.last_name : "");
-uAv = u.first_name.slice(0, 2).toUpperCase();
-if (u.id) cid = String(u.id).slice(-5);
-}
-}
+  syncTgUser();
 function hap() { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light"); }
 let curCat = null, curBrand = "Все", sortOrd = "none";
 let cart = {}, favs = safeArray("nv_fav");
@@ -851,17 +849,21 @@ raw[id] = q;
 sum += p.price * q;
 });
 const tot = sum + (method === "Доставка" ? FEE : 0);
-const cnt = Number(localStorage.getItem("nv_cnt") || "0") + 1;
-localStorage.setItem("nv_cnt", String(cnt));
-const hs = safeArray("nv_ord");
-hs.unshift({ date: new Date().toLocaleDateString(), total: tot.toFixed(2), type: method, place: method === "Самовывоз" ? point : address, time: oTime, items: nms.join(", "), raw: raw });
-localStorage.setItem("nv_ord", JSON.stringify(hs.slice(0, 6)));
+const cntKey = "nv_cnt_" + cid;
+    const ordKey = "nv_ord_" + cid;
+    const cnt = Number(localStorage.getItem(cntKey) || "0") + 1;
+    localStorage.setItem(cntKey, String(cnt));
+    const hs = safeArray(ordKey);
+    hs.unshift({ date: new Date().toLocaleDateString(), total: tot.toFixed(2), type: method, place: method === "Самовывоз" ? point : address, time: oTime, items: nms.join(", "), raw: raw });
+    localStorage.setItem(ordKey, JSON.stringify(hs.slice(0, 6)));
 if (tg) tg.sendData(JSON.stringify({ method: method, address: det, items: its, total: tot }));
 else { msg("Заказ успешно оформлен!"); cart = {}; comm.value = ""; updBdg(); renderCart(); }
 }
 function renderHist() {
-  const cnt = Number(localStorage.getItem("nv_cnt") || "0");
-  tCnt.textContent = "Всего заказов: " + cnt;
+  syncTgUser();
+  un.textContent = uName;
+  idB.textContent = (isTgLinked ? "TG ID: " : "ID: #") + cid;
+  const cnt = Number(localStorage.getItem("nv_cnt_" + cid) || "0");
   if (cnt >= 10) {
     lName.textContent = "Статус: Постоянный гость";
     lHint.textContent = "Максимальный уровень";
@@ -875,7 +877,7 @@ function renderHist() {
     lHint.textContent = "До Проверенного: " + (3 - cnt) + " зак.";
     pFill.style.width = Math.max(12, Math.round(cnt / 3 * 100)) + "%";
   }
-const hs = safeArray("nv_ord");
+const hs = safeArray("nv_ord_" + cid);
 hList.innerHTML = "";
 if (!hs.length) { hList.appendChild(el("div", "icard", "У вас пока нет оформленных заказов")); return; }
 hs.forEach(function(o) {
