@@ -50,9 +50,13 @@
 
   function loadItems() {
     try {
-      const saved = localStorage.getItem("nv_stock_db");
+      const saved = localStorage.getItem("nv_items_db");
       if (saved) {
-        const stockMap = JSON.parse(saved);
+        return JSON.parse(saved);
+      }
+      const stockSaved = localStorage.getItem("nv_stock_db");
+      if (stockSaved) {
+        const stockMap = JSON.parse(stockSaved);
         return BASE_ITEMS.map(item => {
           if (stockMap[item.id] !== undefined) item.stock = Number(stockMap[item.id]);
           return item;
@@ -62,10 +66,8 @@
     return BASE_ITEMS;
   }
 
-  function saveStockDb() {
-    const stockMap = {};
-    ITEMS.forEach(i => { stockMap[i.id] = i.stock; });
-    localStorage.setItem("nv_stock_db", JSON.stringify(stockMap));
+  function saveItemsDb() {
+    localStorage.setItem("nv_items_db", JSON.stringify(ITEMS));
   }
 
   let ITEMS = loadItems();
@@ -147,11 +149,16 @@
     ".sback{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:150;display:none}" +
     ".sheet{position:fixed;left:0;right:0;bottom:0;background:#060a16;border-top:1px solid rgba(59,130,246,.45);border-radius:22px 22px 0 0;padding:18px 18px 28px;z-index:160;transform:translateY(100%);transition:transform .3s ease}" +
     ".sheet.open{transform:translateY(0)}" +
-    ".admin-modal{position:fixed;inset:0;background:rgba(2,3,8,.95);z-index:500;display:none;flex-direction:column;padding:16px;overflow-y:auto}" +
+    ".admin-modal{position:fixed;inset:0;background:rgba(2,3,8,.98);z-index:500;display:none;flex-direction:column;padding:16px;overflow-y:auto}" +
     ".admin-modal.open{display:flex}" +
+    ".adm-tabs{display:flex;gap:6px;margin-bottom:14px}" +
+    ".adm-tab{flex:1;padding:10px 6px;border-radius:10px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#94a3b8;font-size:11px;font-weight:700;text-align:center}" +
+    ".adm-tab.act{background:linear-gradient(180deg,#1d4ed8,#102a6e);border-color:#356fe8;color:#fff}" +
     ".admin-item{display:flex;align-items:center;justify-content:space-between;background:rgba(10,18,38,.9);border:1px solid rgba(37,99,235,.3);padding:10px 12px;border-radius:12px;margin-bottom:8px}" +
     ".admin-controls{display:flex;align-items:center;gap:6px}" +
-    ".admin-inp{width:55px;padding:6px;text-align:center;background:#03050a;border:1px solid rgba(37,99,235,.4);color:#fff;border-radius:8px;font-weight:700;font-size:13px;outline:none}";
+    ".admin-inp{width:55px;padding:6px;text-align:center;background:#03050a;border:1px solid rgba(37,99,235,.4);color:#fff;border-radius:8px;font-weight:700;font-size:13px;outline:none}" +
+    ".stat-card{background:rgba(10,18,38,.9);border:1px solid rgba(37,99,235,.3);border-radius:14px;padding:16px;margin-bottom:12px;text-align:center}" +
+    ".stat-num{font-size:24px;font-weight:800;color:#60a5fa;margin-top:6px}";
 
 document.head.appendChild(st);
 
@@ -655,7 +662,6 @@ cTop.style.cssText = "display:flex;justify-content:space-between;align-items:cen
 const uRow = el("div");
 uRow.style.cssText = "display:flex;align-items:center;gap:11px";
 
-// Контейнер аватарки
 const av = el("div", "");
 av.style.cssText = "width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#1d4ed8,#102a6e);border:1px solid #60a5fa;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex-shrink:0;color:#fff";
 
@@ -726,50 +732,224 @@ document.body.appendChild(vProf);
 
 const adminModal = el("div", "admin-modal");
 const admTop = el("div");
-admTop.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:16px";
-admTop.appendChild(el("div", "s-tit", "Управление остатками"));
+admTop.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px";
+admTop.appendChild(el("div", "s-tit", "Панель администратора"));
 const admClose = el("button", "b-btn tap", "✕ Закрыть");
 admClose.onclick = function() { adminModal.classList.remove("open"); if (vCat.classList.contains("act")) renderProds(); };
 admTop.appendChild(admClose);
 adminModal.appendChild(admTop);
 
-const admList = el("div");
-adminModal.appendChild(admList);
+const admTabs = el("div", "adm-tabs");
+const at1 = el("div", "adm-tab tap act", "📦 Каталог & Остатки");
+const at2 = el("div", "adm-tab tap", "📋 Заказы");
+const at3 = el("div", "adm-tab tap", "📊 Аналитика");
+admTabs.appendChild(at1);
+admTabs.appendChild(at2);
+admTabs.appendChild(at3);
+adminModal.appendChild(admTabs);
+
+const admBody = el("div");
+adminModal.appendChild(admBody);
 document.body.appendChild(adminModal);
+
+let admActiveTab = "catalog";
+at1.onclick = function() { hap(); admActiveTab = "catalog"; at1.classList.add("act"); at2.classList.remove("act"); at3.classList.remove("act"); renderAdminContent(); };
+at2.onclick = function() { hap(); admActiveTab = "orders"; at2.classList.add("act"); at1.classList.remove("act"); at3.classList.remove("act"); renderAdminContent(); };
+at3.onclick = function() { hap(); admActiveTab = "stats"; at3.classList.add("act"); at1.classList.remove("act"); at2.classList.remove("act"); renderAdminContent(); };
 
 function openAdminPanel() {
   hap();
-  admList.innerHTML = "";
-  ITEMS.forEach(item => {
-    const row = el("div", "admin-item");
-    const inf = el("div");
-    inf.style.cssText = "font-size:12px;font-weight:600";
-    inf.innerHTML = `<div style="color:#60a5fa">${item.brand} ${item.name}</div><div style="color:#64748b;font-size:10px">${item.cat} • ${item.specs}</div>`;
-    
-    const ctrl = el("div", "admin-controls");
-    const minus = el("button", "b-btn tap", "−");
-    const inp = el("input", "admin-inp");
-    inp.type = "number";
-    inp.value = item.stock;
-    const plus = el("button", "b-btn tap", "+");
+  admActiveTab = "catalog";
+  at1.classList.add("act"); at2.classList.remove("act"); at3.classList.remove("act");
+  renderAdminContent();
+  adminModal.classList.add("open");
+}
 
-    minus.onclick = function() { if (item.stock > 0) item.stock--; inp.value = item.stock; saveStockDb(); };
-    plus.onclick = function() { item.stock++; inp.value = item.stock; saveStockDb(); };
-    inp.onchange = function() {
-      let val = parseInt(inp.value);
-      item.stock = isNaN(val) || val < 0 ? 0 : val;
-      inp.value = item.stock;
-      saveStockDb();
+function renderAdminContent() {
+  admBody.innerHTML = "";
+  if (admActiveTab === "catalog") {
+    const addCard = el("div", "icard");
+    addCard.style.marginBottom = "14px";
+    addCard.innerHTML = `<div style="font-size:14px;font-weight:700;margin-bottom:10px;color:#60a5fa">Добавить новый товар</div>`;
+    
+    const inpBrand = el("input", "inp"); inpBrand.placeholder = "Бренд (например, Elf Bar)";
+    const inpName = el("input", "inp"); inpName.placeholder = "Название (например, Манго)";
+    const inpCat = el("select", "inp");
+    CATS.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; inpCat.appendChild(o); });
+    const inpSpecs = el("input", "inp"); inpSpecs.placeholder = "Характеристики (например, 30 мл)";
+    const inpStr = el("input", "inp"); inpStr.placeholder = "Крепость (например, 50 мг / пусто)";
+    const inpPrice = el("input", "inp"); inpPrice.type = "number"; inpPrice.placeholder = "Цена (BYN)";
+    const inpStock = el("input", "inp"); inpStock.type = "number"; inpStock.placeholder = "Остаток (шт)";
+    const inpDesc = el("input", "inp"); inpDesc.placeholder = "Описание";
+    
+    const btnAdd = el("button", "btn-m tap", "Добавить позицию");
+    btnAdd.style.maxWidth = "100%";
+    btnAdd.onclick = function() {
+      hap();
+      const b = inpBrand.value.trim();
+      const n = inpName.value.trim();
+      const pr = parseFloat(inpPrice.value);
+      const st = parseInt(inpStock.value);
+      if (!b || !n || isNaN(pr) || isNaN(st)) { msg("Заполните обязательные поля!"); return; }
+      
+      const newId = ITEMS.length ? Math.max(...ITEMS.map(x => x.id)) + 1 : 1;
+      ITEMS.push({
+        id: newId,
+        cat: inpCat.value,
+        brand: b,
+        name: n,
+        specs: inpSpecs.value.trim() || "30 мл",
+        str: inpStr.value.trim(),
+        price: pr,
+        stock: st,
+        img: "",
+        desc: inpDesc.value.trim() || b + " " + n
+      });
+      saveItemsDb();
+      msg("Товар добавлен в каталог!");
+      renderAdminContent();
     };
 
-    ctrl.appendChild(minus);
-    ctrl.appendChild(inp);
-    ctrl.appendChild(plus);
-    row.appendChild(inf);
-    row.appendChild(ctrl);
-    admList.appendChild(row);
-  });
-  adminModal.classList.add("open");
+    addCard.appendChild(inpBrand);
+    addCard.appendChild(inpName);
+    addCard.appendChild(inpCat);
+    addCard.appendChild(inpSpecs);
+    addCard.appendChild(inpStr);
+    addCard.appendChild(inpPrice);
+    addCard.appendChild(inpStock);
+    addCard.appendChild(inpDesc);
+    addCard.appendChild(btnAdd);
+    admBody.appendChild(addCard);
+
+    const listTitle = el("div", "", "Управление каталогом и остатками");
+    listTitle.style.cssText = "font-size:14px;font-weight:700;margin-bottom:10px";
+    admBody.appendChild(listTitle);
+
+    ITEMS.forEach(item => {
+      const row = el("div", "admin-item");
+      const inf = el("div");
+      inf.style.cssText = "font-size:12px;font-weight:600;flex:1;margin-right:8px";
+      inf.innerHTML = `<div style="color:#60a5fa">${item.brand} ${item.name} (${item.price.toFixed(2)} BYN)</div><div style="color:#64748b;font-size:10px">${item.cat} • ${item.specs}</div>`;
+      
+      const ctrl = el("div", "admin-controls");
+      const minus = el("button", "b-btn tap", "−");
+      const inp = el("input", "admin-inp");
+      inp.type = "number";
+      inp.value = item.stock;
+      const plus = el("button", "b-btn tap", "+");
+      const del = el("button", "b-btn tap", "🗑");
+      del.style.color = "#f87171";
+
+      minus.onclick = function() { if (item.stock > 0) item.stock--; inp.value = item.stock; saveItemsDb(); };
+      plus.onclick = function() { item.stock++; inp.value = item.stock; saveItemsDb(); };
+      inp.onchange = function() {
+        let val = parseInt(inp.value);
+        item.stock = isNaN(val) || val < 0 ? 0 : val;
+        inp.value = item.stock;
+        saveItemsDb();
+      };
+      del.onclick = function() {
+        if (confirm("Удалить позицию?")) {
+          ITEMS = ITEMS.filter(x => x.id !== item.id);
+          saveItemsDb();
+          renderAdminContent();
+          msg("Товар удален");
+        }
+      };
+
+      ctrl.appendChild(minus);
+      ctrl.appendChild(inp);
+      ctrl.appendChild(plus);
+      ctrl.appendChild(del);
+      row.appendChild(inf);
+      row.appendChild(ctrl);
+      admBody.appendChild(row);
+    });
+  } else if (admActiveTab === "orders") {
+    const oTitle = el("div", "", "Все заказы клиентов");
+    oTitle.style.cssText = "font-size:14px;font-weight:700;margin-bottom:10px";
+    admBody.appendChild(oTitle);
+
+    let allOrders = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("nv_ord_")) {
+        const ords = safeArray(k);
+        ords.forEach(o => { allOrders.push({ key: k, order: o }); });
+      }
+    }
+
+    if (!allOrders.length) {
+      admBody.appendChild(el("div", "icard", "Заказов пока нет"));
+      return;
+    }
+
+    allOrders.forEach(item => {
+      const o = item.order;
+      const c = el("div", "icard");
+      const top = el("div");
+      top.style.cssText = "display:flex;justify-content:space-between;margin-bottom:6px;font-weight:700;font-size:13px";
+      top.appendChild(el("span", "", o.type + " • " + o.date));
+      top.appendChild(el("span", "", o.total + " BYN"));
+      c.appendChild(top);
+      
+      const mt = el("div", "", "📍 " + o.place + " (" + o.time + ")");
+      mt.style.cssText = "font-size:12px;color:#94a3b8";
+      c.appendChild(mt);
+      
+      if (o.items) {
+        const it = el("div", "", o.items);
+        it.style.cssText = "font-size:11px;color:#60a5fa;margin-top:5px";
+        c.appendChild(it);
+      }
+      
+      const statusBox = el("div");
+      statusBox.style.cssText = "display:flex;gap:6px;margin-top:10px";
+      const stNow = o.status || "Новый";
+      ["Новый", "В обработке", "Выдан"].forEach(stVal => {
+        const stBtn = el("button", "b-btn tap" + (stNow === stVal ? " act" : ""), stVal);
+        stBtn.onclick = function() {
+          hap();
+          o.status = stVal;
+          // Сохраняем обратно в localStorage
+          const list = safeArray(item.key);
+          const idx = list.findIndex(x => x.date === o.date && x.total === o.total && x.items === o.items);
+          if (idx !== -1) {
+            list[idx] = o;
+            localStorage.setItem(item.key, JSON.stringify(list));
+          }
+          renderAdminContent();
+          msg("Статус обновлен");
+        };
+        statusBox.appendChild(stBtn);
+      });
+      c.appendChild(statusBox);
+      admBody.appendChild(c);
+    });
+  } else if (admActiveTab === "stats") {
+    let allOrders = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("nv_ord_")) {
+        allOrders = allOrders.concat(safeArray(k));
+      }
+    }
+
+    let totalRev = 0;
+    allOrders.forEach(o => { totalRev += parseFloat(o.total || 0); });
+
+    const revCard = el("div", "stat-card");
+    revCard.innerHTML = `<div style="font-size:13px;color:#94a3b8">Общая выручка магазина</div><div class="stat-num">${totalRev.toFixed(2)} BYN</div>`;
+    admBody.appendChild(revCard);
+
+    const cntCard = el("div", "stat-card");
+    cntCard.innerHTML = `<div style="font-size:13px;color:#94a3b8">Всего оформлено заказов</div><div class="stat-num">${allOrders.length}</div>`;
+    admBody.appendChild(cntCard);
+
+    const itmCard = el("div", "stat-card");
+    itmCard.innerHTML = `<div style="font-size:13px;color:#94a3b8">Позиций в каталоге</div><div class="stat-num">${ITEMS.length}</div>`;
+    admBody.appendChild(itmCard);
+  }
 }
 
 const sBack = el("div", "sback");
@@ -1172,7 +1352,7 @@ function submitOrder() {
 
   const ordKey = "nv_ord_" + cid;
   const hs = safeArray(ordKey);
-  hs.unshift({ date: new Date().toLocaleDateString(), total: finalTot.toFixed(2), type: method, place: method === "Самовывоз" ? point : address, time: oTime, items: nms.join(", "), raw: raw });
+  hs.unshift({ date: new Date().toLocaleDateString(), total: finalTot.toFixed(2), type: method, place: method === "Самовывоз" ? point : address, time: oTime, items: nms.join(", "), raw: raw, status: "Новый" });
   localStorage.setItem(ordKey, JSON.stringify(hs.slice(0, 6)));
 
   if (tg && tg.sendData) tg.sendData(JSON.stringify({ method: method, address: det, items: its, total: finalTot }));
