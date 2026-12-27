@@ -771,6 +771,16 @@ document.body.appendChild(vAdmin);
 tabProds.onclick = function() { hap(); tabProds.classList.add("act"); tabAnalytics.classList.remove("act"); renderAdminProducts(); };
 tabAnalytics.onclick = function() { hap(); tabAnalytics.classList.add("act"); tabProds.classList.remove("act"); renderAdminAnalytics(); };
 
+function deleteProduct(id) {
+  if (confirm("Вы уверены, что хотите удалить этот товар из каталога?")) {
+    ITEMS = ITEMS.filter(item => item.id !== id);
+    saveStockDb();
+    renderAdminProducts();
+    renderCats();
+    msg("Товар успешно удален!");
+  }
+}
+
 function renderAdminProducts() {
   admContentArea.innerHTML = "";
 
@@ -813,9 +823,17 @@ function renderAdminProducts() {
       saveStockDb();
     };
 
+    const delBtn = el("button", "b-btn tap", "🗑️");
+    delBtn.style.cssText = "padding:6px 10px;background:rgba(185,28,28,.2);border-color:rgba(239,68,68,.4);color:#fca5a5;font-size:12px";
+    delBtn.title = "Удалить товар";
+    delBtn.onclick = function() {
+      deleteProduct(item.id);
+    };
+
     ctrlBox.appendChild(bMin);
     ctrlBox.appendChild(inpNum);
     ctrlBox.appendChild(bPls);
+    ctrlBox.appendChild(delBtn);
 
     rowTop.appendChild(inf);
     rowTop.appendChild(ctrlBox);
@@ -1429,7 +1447,6 @@ function submitOrder() {
   hs.unshift(newOrderObj);
   localStorage.setItem(ordKey, JSON.stringify(hs.slice(0, 6)));
 
-  // Сохраняем в глобальный лог аналитики
   const globalOrdKey = "nv_global_orders";
   const globalHs = safeArray(globalOrdKey);
   globalHs.unshift(newOrderObj);
