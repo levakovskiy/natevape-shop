@@ -752,25 +752,28 @@ const hList = el("div");
 vProf.appendChild(hList);
 document.body.appendChild(vProf);
 
-// Админ-панель с вкладками «Товары» и «Аналитика продаж»
+// Админ-панель с вкладками «Товары», «Аналитика» и «Клиенты»
 const vAdmin = el("div", "view");
 const admHeader = el("div", "", "Панель администратора");
 admHeader.style.cssText = "font-size:19px;font-weight:700;margin-bottom:14px";
 vAdmin.appendChild(admHeader);
 
 const admTabs = el("div", "adm-tabs");
-const tabProds = el("div", "adm-tab act", "📦 Товары и остатки");
-const tabAnalytics = el("div", "adm-tab", "📊 Аналитика продаж");
+const tabProds = el("div", "adm-tab act", "📦 Товары");
+const tabAnalytics = el("div", "adm-tab", "📊 Аналитика");
+const tabClients = el("div", "adm-tab", "👥 Клиенты");
 admTabs.appendChild(tabProds);
 admTabs.appendChild(tabAnalytics);
+admTabs.appendChild(tabClients);
 vAdmin.appendChild(admTabs);
 
 const admContentArea = el("div");
 vAdmin.appendChild(admContentArea);
 document.body.appendChild(vAdmin);
 
-tabProds.onclick = function() { hap(); tabProds.classList.add("act"); tabAnalytics.classList.remove("act"); renderAdminProducts(); };
-tabAnalytics.onclick = function() { hap(); tabAnalytics.classList.add("act"); tabProds.classList.remove("act"); renderAdminAnalytics(); };
+tabProds.onclick = function() { hap(); tabProds.classList.add("act"); tabAnalytics.classList.remove("act"); tabClients.classList.remove("act"); renderAdminProducts(); };
+tabAnalytics.onclick = function() { hap(); tabAnalytics.classList.add("act"); tabProds.classList.remove("act"); tabClients.classList.remove("act"); renderAdminAnalytics(); };
+tabClients.onclick = function() { hap(); tabClients.classList.add("act"); tabProds.classList.remove("act"); tabAnalytics.classList.remove("act"); renderAdminClients(); };
 
 function deleteProduct(id) {
   if (confirm("Вы уверены, что хотите удалить этот товар из каталога?")) {
@@ -929,6 +932,82 @@ function renderAdminAnalytics() {
       listContainer.appendChild(card);
     });
   }
+  admContentArea.appendChild(listContainer);
+}
+
+// Вкладка «Клиенты» (CRM для администратора)
+function renderAdminClients() {
+  admContentArea.innerHTML = "";
+  
+  const clientTit = el("div", "", "База клиентов (CRM)");
+  clientTit.style.cssText = "font-weight:700;margin-bottom:12px;font-size:15px";
+  admContentArea.appendChild(clientTit);
+
+  // Ищем всех уникальных пользователей по ключам заказов в localStorage (nv_ord_...)
+  const clientMap = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith("nv_ord_")) {
+      const userId = key.replace("nv_ord_", "");
+      const userOrders = safeArray(key);
+      if (userOrders.length > 0) {
+        let totalSpent = 0;
+        userOrders.forEach(ord => { totalSpent += parseFloat(ord.total || 0); });
+        const bonus = Number(localStorage.getItem("nv_bonus_" + userId) || "0");
+        clientMap[userId] = {
+          ordersCount: userOrders.length,
+          totalSpent: totalSpent,
+          bonus: bonus,
+          lastOrder: userOrders[0],
+          allOrders: userOrders
+        };
+      }
+    }
+  }
+
+  const clientIds = Object.keys(clientMap);
+  if (!clientIds.length) {
+    admContentArea.appendChild(el("div", "icard", "В базе пока нет ни одного клиента с оформленными заказами"));
+    return;
+  }
+
+  const listContainer = el("div");
+  clientIds.forEach(userId => {
+    const cData = clientMap[userId];
+    const card = el("div", "icard");
+
+    const topRow = el("div");
+    topRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:6px";
+    
+    const idLabel = el("b", "", userId.startsWith("TG-") ? "Telegram ID: " + userId.replace("TG-", "") : "Гость: " + userId);
+    idLabel.style.cssText = "font-size:13px;color:#60a5fa";
+    
+    const spentBadge = el("span", "", cData.totalSpent.toFixed(2) + " BYN (LTV)");
+    spentBadge.style.cssText = "font-size:11px;font-weight:700;color:#38bdf8;background:rgba(37,99,235,.2);padding:3px 8px;border-radius:6px";
+    
+    topRow.appendChild(idLabel);
+    topRow.appendChild(spentBadge);
+    card.appendChild(topRow);
+
+    const infoBox = el("div");
+    infoBox.style.cssText = "font-size:11px;color:#94a3b8;margin-bottom:8px;line-height:1.4";
+    infoBox.innerHTML = `<div>Всего заказов: <b>${cData.ordersCount}</b> | Бонусы: <b>${cData.bonus.toFixed(2)} BYN</b></div>` +
+                        `<div>Последний заказ: ${cData.lastOrder.date} (${cData.lastOrder.type}) — ${cData.lastOrder.place}</div>`;
+    card.appendChild(infoBox);
+
+    if (userId.startsWith("TG-")) {
+      const chatBtn = el("button", "rep-b tap", "💬 Написать в Telegram");
+      chatBtn.style.margin = "0 6px 0 0";
+      chatBtn.onclick = function() {
+        hap();
+        window.open("https://t.me/" + userId.replace("TG-", ""), "_blank");
+      };
+      card.appendChild(chatBtn);
+    }
+
+    listContainer.appendChild(card);
+  });
+
   admContentArea.appendChild(listContainer);
 }
 
@@ -1130,7 +1209,7 @@ function swTab(t) {
   if (t === "cat") { vCat.classList.add("act"); nCat.classList.add("act"); backCats(true); }
   else if (t === "cart") { vCart.classList.add("act"); nCart.classList.add("act"); renderCart(); }
   else if (t === "fav") { vFav.classList.add("act"); nFav.classList.add("act"); renderFav(); }
-  else if (t === "admin" && nAdmin) { vAdmin.classList.add("act"); nAdmin.classList.add("act"); tabProds.classList.add("act"); tabAnalytics.classList.remove("act"); renderAdminProducts(); }
+  else if (t === "admin" && nAdmin) { vAdmin.classList.add("act"); nAdmin.classList.add("act"); tabProds.classList.add("act"); tabAnalytics.classList.remove("act"); tabClients.classList.remove("act"); renderAdminProducts(); }
   else { vProf.classList.add("act"); nProf.classList.add("act"); renderHist(); }
 }
 
