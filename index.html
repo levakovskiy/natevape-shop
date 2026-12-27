@@ -158,7 +158,11 @@
     ".admin-modal.open{display:flex}" +
     ".admin-item{display:flex;align-items:center;justify-content:space-between;background:rgba(10,18,38,.9);border:1px solid rgba(37,99,235,.3);padding:10px 12px;border-radius:12px;margin-bottom:8px}" +
     ".admin-controls{display:flex;align-items:center;gap:6px}" +
-    ".admin-inp{width:55px;padding:6px;text-align:center;background:#03050a;border:1px solid rgba(37,99,235,.4);color:#fff;border-radius:8px;font-weight:700;font-size:13px;outline:none}";
+    ".admin-inp{width:55px;padding:6px;text-align:center;background:#03050a;border:1px solid rgba(37,99,235,.4);color:#fff;border-radius:8px;font-weight:700;font-size:13px;outline:none}" +
+    ".add-modal{position:fixed;inset:0;background:rgba(2,3,8,.92);z-index:600;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}" +
+    ".add-modal.open{display:flex}" +
+    ".add-modal-content{background:#060a16;border:1px solid rgba(59,130,246,.45);border-radius:18px;padding:20px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}" +
+    ".select-inp{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#e2e8f0;margin-bottom:10px;font-size:13px;outline:none}";
 
 document.head.appendChild(st);
 
@@ -730,6 +734,83 @@ const hList = el("div");
 vProf.appendChild(hList);
 document.body.appendChild(vProf);
 
+// Модальное окно добавления нового товара
+const addModal = el("div", "add-modal");
+const addContent = el("div", "add-modal-content");
+addContent.appendChild(el("div", "s-tit", "Добавить новый товар"));
+
+const inName = el("input", "inp"); inName.placeholder = "Название товара...";
+const inBrand = el("input", "inp"); inBrand.placeholder = "Бренд (например, BJORN)...";
+
+const inCat = el("select", "select-inp");
+CATS.forEach(c => {
+  const opt = document.createElement("option");
+  opt.value = c; opt.textContent = c;
+  inCat.appendChild(opt);
+});
+
+const inPrice = el("input", "inp"); inPrice.type = "number"; inPrice.step = "0.1"; inPrice.placeholder = "Цена (BYN)...";
+const inStock = el("input", "inp"); inStock.type = "number"; inStock.placeholder = "Остаток на складе...";
+const inSpecs = el("input", "inp"); inSpecs.placeholder = "Характеристики (например, 30 мл)...";
+const inStr = el("input", "inp"); inStr.placeholder = "Крепость (например, 50 мг)...";
+const inDesc = el("input", "inp"); inDesc.placeholder = "Описание товара...";
+const inImg = el("input", "inp"); inImg.placeholder = "URL картинки (необязательно)...";
+
+const addActions = el("div");
+addActions.style.cssText = "display:flex;gap:10px;margin-top:10px";
+
+const btnSave = el("button", "btn-m tap", "Сохранить");
+btnSave.style.flex = "1";
+btnSave.onclick = function() {
+  hap();
+  const name = inName.value.trim();
+  const brand = inBrand.value.trim() || "BRAND";
+  const cat = inCat.value;
+  const price = parseFloat(inPrice.value);
+  const stock = parseInt(inStock.value);
+  const specs = inSpecs.value.trim();
+  const str = inStr.value.trim();
+  const desc = inDesc.value.trim();
+  const img = inImg.value.trim();
+
+  if (!name || isNaN(price) || isNaN(stock)) {
+    msg("Заполните название, цену и остаток!");
+    return;
+  }
+
+  const newId = ITEMS.length ? Math.max(...ITEMS.map(i => i.id)) + 1 : 1;
+  const newItem = { id: newId, cat: cat, brand: brand, name: name, specs: specs, str: str, price: price, stock: stock, img: img, desc: desc };
+  ITEMS.push(newItem);
+  saveStockDb();
+
+  // Очистка полей
+  inName.value = ""; inBrand.value = ""; inPrice.value = ""; inStock.value = ""; inSpecs.value = ""; inStr.value = ""; inDesc.value = ""; inImg.value = "";
+
+  addModal.classList.remove("open");
+  openAdminPanel();
+  msg("Товар успешно добавлен!");
+};
+
+const btnCancel = el("button", "btn-g tap", "Отмена");
+btnCancel.style.flex = "1";
+btnCancel.onclick = function() { hap(); addModal.classList.remove("open"); };
+
+addActions.appendChild(btnSave);
+addActions.appendChild(btnCancel);
+
+addContent.appendChild(inName);
+addContent.appendChild(inBrand);
+addContent.appendChild(inCat);
+addContent.appendChild(inPrice);
+addContent.appendChild(inStock);
+addContent.appendChild(inSpecs);
+addContent.appendChild(inStr);
+addContent.appendChild(inDesc);
+addContent.appendChild(inImg);
+addContent.appendChild(addActions);
+addModal.appendChild(addContent);
+document.body.appendChild(addModal);
+
 const adminModal = el("div", "admin-modal");
 const admTop = el("div");
 admTop.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:16px";
@@ -751,27 +832,7 @@ function openAdminPanel() {
   addProdBtn.style.cssText = "width:100%;margin-bottom:14px;background:linear-gradient(180deg,#1d4ed8,#102a6e);border-color:#356fe8";
   addProdBtn.onclick = function() {
     hap();
-    const name = prompt("Название товара:");
-    if (!name) return;
-    const brand = prompt("Бренд:", "BJORN");
-    const cat = prompt("Категория (Жидкости, Одноразки, POD-системы, Картриджи, Испарители, Снюс):", "Жидкости");
-    const price = parseFloat(prompt("Цена (BYN):", "20.0"));
-    const stock = parseInt(prompt("Остаток на складе:", "10"));
-    const specs = prompt("Характеристики (например, 30 мл):", "30 мл");
-    const str = prompt("Крепость (например, 50 мг):", "50 мг");
-    const desc = prompt("Описание товара:", "");
-    const img = prompt("URL картинки (необязательно):", "");
-
-    if (!isNaN(price) && !isNaN(stock)) {
-      const newId = ITEMS.length ? Math.max(...ITEMS.map(i => i.id)) + 1 : 1;
-      const newItem = { id: newId, cat: cat || "Жидкости", brand: brand || "BRAND", name: name, specs: specs || "", str: str || "", price: price, stock: stock, img: img || "", desc: desc || "" };
-      ITEMS.push(newItem);
-      saveStockDb();
-      openAdminPanel();
-      msg("Товар успешно добавлен!");
-    } else {
-      msg("Ошибка: неверная цена или остаток");
-    }
+    addModal.classList.add("open");
   };
   admList.appendChild(addProdBtn);
 
