@@ -902,12 +902,29 @@ function openAdminPanel() {
   admList.innerHTML = "";
   
   const addProdBtn = el("button", "btn-m tap", "+ Добавить новый товар");
-  addProdBtn.style.cssText = "width:100%;margin-bottom:14px;background:linear-gradient(180deg,#1d4ed8,#102a6e);border-color:#356fe8";
+  addProdBtn.style.cssText = "width:100%;margin-bottom:10px;background:linear-gradient(180deg,#1d4ed8,#102a6e);border-color:#356fe8";
   addProdBtn.onclick = function() {
     hap();
     addModal.classList.add("open");
   };
   admList.appendChild(addProdBtn);
+
+  // Кнопка-аккордеон «Список товаров»
+  const toggleListBtn = el("button", "btn-m tap", "📦 Список товаров");
+  toggleListBtn.style.cssText = "width:100%;margin-bottom:14px;background:linear-gradient(180deg,#1d4ed8,#102a6e);border-color:#356fe8";
+  
+  const itemsContainer = el("div");
+  itemsContainer.style.cssText = "display:none;margin-top:10px";
+
+  let isListOpen = false;
+  toggleListBtn.onclick = function() {
+    hap();
+    isListOpen = !isListOpen;
+    itemsContainer.style.display = isListOpen ? "block" : "none";
+    toggleListBtn.textContent = isListOpen ? "📦 Скрыть список товаров" : "📦 Список товаров";
+  };
+
+  admList.appendChild(toggleListBtn);
 
   ITEMS.forEach(item => {
     const row = el("div", "admin-item");
@@ -929,8 +946,10 @@ function openAdminPanel() {
 
     row.appendChild(inf);
     row.appendChild(openStockBtn);
-    admList.appendChild(row);
+    itemsContainer.appendChild(row);
   });
+
+  admList.appendChild(itemsContainer);
   adminModal.classList.add("open");
 }
 
