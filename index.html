@@ -159,6 +159,9 @@
     ".admin-item{display:flex;align-items:center;justify-content:space-between;background:rgba(10,18,38,.9);border:1px solid rgba(37,99,235,.3);padding:10px 12px;border-radius:12px;margin-bottom:8px}" +
     ".admin-controls{display:flex;align-items:center;gap:6px}" +
     ".admin-inp{width:55px;padding:6px;text-align:center;background:#03050a;border:1px solid rgba(37,99,235,.4);color:#fff;border-radius:8px;font-weight:700;font-size:13px;outline:none}" +
+    ".stock-modal{position:fixed;inset:0;background:rgba(2,3,8,.92);z-index:700;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}" +
+    ".stock-modal.open{display:flex}" +
+    ".stock-modal-content{background:#060a16;border:1px solid rgba(59,130,246,.45);border-radius:18px;padding:20px;width:100%;max-width:380px}" +
     ".add-modal{position:fixed;inset:0;background:rgba(2,3,8,.92);z-index:600;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}" +
     ".add-modal.open{display:flex}" +
     ".add-modal-content{background:#060a16;border:1px solid rgba(59,130,246,.45);border-radius:18px;padding:20px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}" +
@@ -783,7 +786,6 @@ btnSave.onclick = function() {
   ITEMS.push(newItem);
   saveStockDb();
 
-  // Очистка полей
   inName.value = ""; inBrand.value = ""; inPrice.value = ""; inStock.value = ""; inSpecs.value = ""; inStr.value = ""; inDesc.value = ""; inImg.value = "";
 
   addModal.classList.remove("open");
@@ -811,6 +813,78 @@ addContent.appendChild(addActions);
 addModal.appendChild(addContent);
 document.body.appendChild(addModal);
 
+// Модальное окно управления остатками и фото конкретного товара
+const stockModal = el("div", "stock-modal");
+const stockContent = el("div", "stock-modal-content");
+const stockTitle = el("div", "s-tit", "Управление товаром");
+const stockSub = el("div", "", "");
+stockSub.style.cssText = "font-size:12px;color:#94a3b8;margin-bottom:14px";
+
+const stockControlsBox = el("div");
+stockControlsBox.style.cssText = "display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px";
+
+const sMinus = el("button", "b-btn tap", "−");
+sMinus.style.cssText = "padding:10px 18px;font-size:18px";
+const sInp = el("input", "admin-inp");
+sInp.type = "number";
+sInp.style.cssText = "width:80px;padding:10px;font-size:16px";
+const sPlus = el("button", "b-btn tap", "+");
+sPlus.style.cssText = "padding:10px 18px;font-size:18px";
+
+stockControlsBox.appendChild(sMinus);
+stockControlsBox.appendChild(sInp);
+stockControlsBox.appendChild(sPlus);
+
+const sUrlInp = el("input", "inp");
+sUrlInp.placeholder = "URL картинки товара...";
+sUrlInp.style.marginBottom = "16px";
+
+const sCloseBtn = el("button", "btn-m tap", "Готово");
+sCloseBtn.style.maxWidth = "100%";
+
+stockContent.appendChild(stockTitle);
+stockContent.appendChild(stockSub);
+stockContent.appendChild(stockControlsBox);
+stockContent.appendChild(sUrlInp);
+stockContent.appendChild(sCloseBtn);
+stockModal.appendChild(stockContent);
+document.body.appendChild(stockModal);
+
+let activeItemForStock = null;
+
+sMinus.onclick = function() {
+  if (!activeItemForStock) return;
+  if (activeItemForStock.stock > 0) activeItemForStock.stock--;
+  sInp.value = activeItemForStock.stock;
+  saveStockDb();
+  openAdminPanel();
+};
+sPlus.onclick = function() {
+  if (!activeItemForStock) return;
+  activeItemForStock.stock++;
+  sInp.value = activeItemForStock.stock;
+  saveStockDb();
+  openAdminPanel();
+};
+sInp.onchange = function() {
+  if (!activeItemForStock) return;
+  let val = parseInt(sInp.value);
+  activeItemForStock.stock = isNaN(val) || val < 0 ? 0 : val;
+  sInp.value = activeItemForStock.stock;
+  saveStockDb();
+  openAdminPanel();
+};
+sUrlInp.onchange = function() {
+  if (!activeItemForStock) return;
+  activeItemForStock.img = sUrlInp.value.trim();
+  saveStockDb();
+  openAdminPanel();
+};
+sCloseBtn.onclick = function() {
+  hap();
+  stockModal.classList.remove("open");
+};
+
 const adminModal = el("div", "admin-modal");
 const admTop = el("div");
 admTop.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:16px";
@@ -825,7 +899,6 @@ adminModal.appendChild(admList);
 document.body.appendChild(adminModal);
 
 function openAdminPanel() {
-  hap();
   admList.innerHTML = "";
   
   const addProdBtn = el("button", "btn-m tap", "+ Добавить новый товар");
@@ -840,47 +913,22 @@ function openAdminPanel() {
     const row = el("div", "admin-item");
     const inf = el("div");
     inf.style.cssText = "font-size:12px;font-weight:600";
-    inf.innerHTML = `<div style="color:#60a5fa">${item.brand} ${item.name}</div><div style="color:#64748b;font-size:10px">${item.cat} • ${item.specs}</div>`;
+    inf.innerHTML = `<div style="color:#60a5fa">${item.brand} ${item.name}</div><div style="color:#64748b;font-size:10px">${item.cat} • ${item.specs} • Остаток: ${item.stock} шт.</div>`;
     
-    const ctrl = el("div", "admin-controls");
-    ctrl.style.flexDirection = "column";
-    ctrl.style.gap = "4px";
-
-    const minus = el("button", "b-btn tap", "−");
-    const inp = el("input", "admin-inp");
-    inp.type = "number";
-    inp.value = item.stock;
-    const plus = el("button", "b-btn tap", "+");
-
-    minus.onclick = function() { if (item.stock > 0) item.stock--; inp.value = item.stock; saveStockDb(); };
-    plus.onclick = function() { item.stock++; inp.value = item.stock; saveStockDb(); };
-    inp.onchange = function() {
-      let val = parseInt(inp.value);
-      item.stock = isNaN(val) || val < 0 ? 0 : val;
-      inp.value = item.stock;
-      saveStockDb();
+    const openStockBtn = el("button", "b-btn tap", "Управление остатками и фото");
+    openStockBtn.style.cssText = "font-size:11px;padding:8px 12px;border-color:#3b82f6;color:#60a5fa";
+    openStockBtn.onclick = function() {
+      hap();
+      activeItemForStock = item;
+      stockTitle.textContent = item.brand + " " + item.name;
+      stockSub.textContent = item.cat + " • " + item.specs;
+      sInp.value = item.stock;
+      sUrlInp.value = item.img || "";
+      stockModal.classList.add("open");
     };
-
-    const rowTop = el("div");
-    rowTop.style.cssText = "display:flex;align-items:center;gap:6px";
-    rowTop.appendChild(minus);
-    rowTop.appendChild(inp);
-    rowTop.appendChild(plus);
-
-    const urlInp = el("input", "inp");
-    urlInp.placeholder = "URL картинки...";
-    urlInp.value = item.img || "";
-    urlInp.style.cssText = "width:180px;padding:5px;font-size:11px;margin-bottom:0";
-    urlInp.onchange = function() {
-      item.img = urlInp.value.trim();
-      saveStockDb();
-    };
-
-    ctrl.appendChild(rowTop);
-    ctrl.appendChild(urlInp);
 
     row.appendChild(inf);
-    row.appendChild(ctrl);
+    row.appendChild(openStockBtn);
     admList.appendChild(row);
   });
   adminModal.classList.add("open");
