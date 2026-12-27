@@ -50,10 +50,13 @@
 
   function loadItems() {
     try {
-      const saved = localStorage.getItem("nv_stock_db");
-      if (saved) {
-        const stockMap = JSON.parse(saved);
-        return BASE_ITEMS.map(item => {
+      const savedCustom = localStorage.getItem("nv_custom_items");
+      const savedStock = localStorage.getItem("nv_stock_db");
+      let items = savedCustom ? JSON.parse(savedCustom) : BASE_ITEMS;
+      
+      if (savedStock) {
+        const stockMap = JSON.parse(savedStock);
+        items = items.map(item => {
           if (stockMap[item.id] !== undefined) {
             if (typeof stockMap[item.id] === "object") {
               item.stock = Number(stockMap[item.id].stock || 0);
@@ -65,14 +68,13 @@
           return item;
         });
       }
+      return items;
     } catch (e) {}
     return BASE_ITEMS;
   }
 
-  function saveStockDb() {
-    const stockMap = {};
-    ITEMS.forEach(i => { stockMap[i.id] = { stock: i.stock, img: i.img }; });
-    localStorage.setItem("nv_stock_db", JSON.stringify(stockMap));
+  function saveItemsDb() {
+    localStorage.setItem("nv_custom_items", JSON.stringify(ITEMS));
   }
 
   let ITEMS = loadItems();
@@ -142,6 +144,7 @@
     ".view{position:relative;z-index:3;display:none;padding:16px}.view.act{display:block}" +
     ".icard{background:rgba(6,9,19,.94);border:1px solid rgba(37,99,235,.22);border-radius:14px;padding:14px;margin-bottom:12px}" +
     ".inp{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#e2e8f0;margin-bottom:10px;font-size:13px;outline:none}" +
+    ".select{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#e2e8f0;margin-bottom:10px;font-size:13px;outline:none}" +
     ".ttabs{display:flex;gap:8px;margin-bottom:12px}" +
     ".ttab{flex:1;padding:11px 8px;border-radius:10px;border:1px solid rgba(37,99,235,.25);background:#060913;color:#94a3b8;font-size:12px;font-weight:600}" +
     ".ttab.act{background:linear-gradient(180deg,#1d4ed8,#102a6e);border-color:#356fe8;color:#fff}" +
@@ -156,9 +159,9 @@
     ".sheet.open{transform:translateY(0)}" +
     ".admin-modal{position:fixed;inset:0;background:rgba(2,3,8,.95);z-index:500;display:none;flex-direction:column;padding:16px;overflow-y:auto}" +
     ".admin-modal.open{display:flex}" +
-    ".admin-item{display:flex;align-items:center;justify-content:space-between;background:rgba(10,18,38,.9);border:1px solid rgba(37,99,235,.3);padding:10px 12px;border-radius:12px;margin-bottom:8px}" +
-    ".admin-controls{display:flex;align-items:center;gap:6px}" +
-    ".admin-inp{width:55px;padding:6px;text-align:center;background:#03050a;border:1px solid rgba(37,99,235,.4);color:#fff;border-radius:8px;font-weight:700;font-size:13px;outline:none}";
+    ".admin-item{display:flex;flex-direction:column;gap:8px;background:rgba(10,18,38,.9);border:1px solid rgba(37,99,235,.3);padding:12px;border-radius:12px;margin-bottom:8px}" +
+    ".admin-row{display:flex;align-items:center;justify-content:between;gap:8px}" +
+    ".admin-controls{display:flex;align-items:center;gap:6px}";
 
 document.head.appendChild(st);
 
@@ -706,7 +709,7 @@ bonusCard.appendChild(bInfo);
 vProf.appendChild(bonusCard);
 
 if (isAdmin) {
-  const adminBtn = el("button", "btn-m tap", "⚙️ Панель администратора");
+  const adminBtn = el("button", "btn-m tap", "⚙️ Панель администратора (CRUD)");
   adminBtn.style.cssText = "max-width:100%;margin-bottom:14px;background:linear-gradient(180deg,#b91c1c,#7f1d1d);border-color:#ef4444";
   adminBtn.onclick = openAdminPanel;
   vProf.appendChild(adminBtn);
@@ -733,64 +736,176 @@ document.body.appendChild(vProf);
 const adminModal = el("div", "admin-modal");
 const admTop = el("div");
 admTop.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:16px";
-admTop.appendChild(el("div", "s-tit", "Управление остатками"));
+admTop.appendChild(el("div", "s-tit", "Управление каталогом (CRUD)"));
 const admClose = el("button", "b-btn tap", "✕ Закрыть");
-admClose.onclick = function() { adminModal.classList.remove("open"); if (vCat.classList.contains("act")) renderProds(); };
+admClose.onclick = function() { adminModal.classList.remove("open"); if (vCat.classList.contains("act")) { renderCats(); renderProds(); } };
 admTop.appendChild(admClose);
 adminModal.appendChild(admTop);
+
+const addProdBtn = el("button", "btn-m tap", "+ Добавить новый товар");
+addProdBtn.style.cssText = "max-width:100%;margin-bottom:16px;background:linear-gradient(180deg,#1d4ed8,#102a6e)";
+addProdBtn.onclick = openAddProductForm;
+adminModal.appendChild(addProdBtn);
 
 const admList = el("div");
 adminModal.appendChild(admList);
 document.body.appendChild(adminModal);
+
+function openAddProductForm() {
+  hap();
+  const formModal = el("div", "admin-modal");
+  formModal.style.zIndex = "600";
+  
+  const top = el("div");
+  top.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:16px";
+  top.appendChild(el("div", "s-tit", "Новый товар"));
+  const close = el("button", "b-btn tap", "✕ Закрыть");
+  close.onclick = function() { formModal.remove(); };
+  top.appendChild(close);
+  formModal.appendChild(top);
+
+  const catSel = el("select", "select");
+  CATS.forEach(c => {
+    const opt = el("option", "", c);
+    opt.value = c;
+    catSel.appendChild(opt);
+  });
+
+  const brandInp = el("input", "inp");
+  brandInp.placeholder = "Бренд (например: ELF BAR)...";
+
+  const nameInp = el("input", "inp");
+  nameInp.placeholder = "Название (например: Blue Razz)...";
+
+  const specsInp = el("input", "inp");
+  specsInp.placeholder = "Характеристики (например: 30 мл / 1500 затяжек)...";
+
+  const strInp = el("input", "inp");
+  strInp.placeholder = "Крепость (например: 50 мг или пусто)...";
+
+  const priceInp = el("input", "inp");
+  priceInp.type = "number";
+  priceInp.placeholder = "Цена в BYN (например: 20.0)...";
+
+  const stockInp = el("input", "inp");
+  stockInp.type = "number";
+  stockInp.placeholder = "Количество на складе...";
+
+  const imgInp = el("input", "inp");
+  imgInp.placeholder = "URL картинки (необязательно)...";
+
+  const descInp = el("input", "inp");
+  descInp.placeholder = "Описание товара...";
+
+  const saveBtn = el("button", "btn-m tap", "Создать товар");
+  saveBtn.style.maxWidth = "100%";
+  saveBtn.onclick = function() {
+    hap();
+    const b = brandInp.value.trim();
+    const n = nameInp.value.trim();
+    const pr = parseFloat(priceInp.value);
+    const st = parseInt(stockInp.value);
+
+    if (!b || !n || isNaN(pr) || isNaN(st)) {
+      msg("Заполните обязательные поля: бренд, название, цена, склад!");
+      return;
+    }
+
+    const newId = ITEMS.length > 0 ? Math.max(...ITEMS.map(x => x.id)) + 1 : 1;
+    const newItem = {
+      id: newId,
+      cat: catSel.value,
+      brand: b,
+      name: n,
+      specs: specsInp.value.trim() || "Стандарт",
+      str: strInp.value.trim(),
+      price: pr,
+      stock: st,
+      img: imgInp.value.trim(),
+      desc: descInp.value.trim() || n
+    };
+
+    ITEMS.push(newItem);
+    saveItemsDb();
+    msg("Товар успешно создан!");
+    formModal.remove();
+    openAdminPanel();
+  };
+
+  formModal.appendChild(el("div", "", "Категория:"));
+  formModal.appendChild(catSel);
+  formModal.appendChild(brandInp);
+  formModal.appendChild(nameInp);
+  formModal.appendChild(specsInp);
+  formModal.appendChild(strInp);
+  formModal.appendChild(priceInp);
+  formModal.appendChild(stockInp);
+  formModal.appendChild(imgInp);
+  formModal.appendChild(descInp);
+  formModal.appendChild(saveBtn);
+
+  document.body.appendChild(formModal);
+}
 
 function openAdminPanel() {
   hap();
   admList.innerHTML = "";
   ITEMS.forEach(item => {
     const row = el("div", "admin-item");
-    const inf = el("div");
-    inf.style.cssText = "font-size:12px;font-weight:600";
-    inf.innerHTML = `<div style="color:#60a5fa">${item.brand} ${item.name}</div><div style="color:#64748b;font-size:10px">${item.cat} • ${item.specs}</div>`;
     
-    const ctrl = el("div", "admin-controls");
-    ctrl.style.flexDirection = "column";
-    ctrl.style.gap = "4px";
-
-    const minus = el("button", "b-btn tap", "−");
-    const inp = el("input", "admin-inp");
-    inp.type = "number";
-    inp.value = item.stock;
-    const plus = el("button", "b-btn tap", "+");
-
-    minus.onclick = function() { if (item.stock > 0) item.stock--; inp.value = item.stock; saveStockDb(); };
-    plus.onclick = function() { item.stock++; inp.value = item.stock; saveStockDb(); };
-    inp.onchange = function() {
-      let val = parseInt(inp.value);
-      item.stock = isNaN(val) || val < 0 ? 0 : val;
-      inp.value = item.stock;
-      saveStockDb();
+    const inf = el("div");
+    inf.style.cssText = "font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center";
+    inf.innerHTML = `<div><span style="color:#60a5fa">${item.brand}</span> ${item.name} <span style="color:#64748b">(${item.price} BYN)</span></div>`;
+    
+    const delBtn = el("button", "b-btn tap", "🗑️ Удалить");
+    delBtn.style.borderColor = "#ef4444";
+    delBtn.style.color = "#fca5a5";
+    delBtn.onclick = function() {
+      if (confirm(`Удалить товар ${item.brand} ${item.name}?`)) {
+        ITEMS = ITEMS.filter(x => x.id !== item.id);
+        saveItemsDb();
+        msg("Товар удален");
+        openAdminPanel();
+      }
     };
-
-    const rowTop = el("div");
-    rowTop.style.cssText = "display:flex;align-items:center;gap:6px";
-    rowTop.appendChild(minus);
-    rowTop.appendChild(inp);
-    rowTop.appendChild(plus);
-
-    const urlInp = el("input", "inp");
-    urlInp.placeholder = "URL картинки...";
-    urlInp.value = item.img || "";
-    urlInp.style.cssText = "width:180px;padding:5px;font-size:11px;margin-bottom:0";
-    urlInp.onchange = function() {
-      item.img = urlInp.value.trim();
-      saveStockDb();
-    };
-
-    ctrl.appendChild(rowTop);
-    ctrl.appendChild(urlInp);
-
+    inf.appendChild(delBtn);
     row.appendChild(inf);
-    row.appendChild(ctrl);
+
+    const editGrid = el("div");
+    editGrid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px";
+
+    const priceInp = el("input", "inp");
+    priceInp.type = "number";
+    priceInp.value = item.price;
+    priceInp.style.marginBottom = "0";
+    priceInp.onchange = function() {
+      item.price = parseFloat(priceInp.value) || 0;
+      saveItemsDb();
+    };
+
+    const stockInp = el("input", "inp");
+    stockInp.type = "number";
+    stockInp.value = item.stock;
+    stockInp.style.marginBottom = "0";
+    stockInp.onchange = function() {
+      item.stock = parseInt(stockInp.value) || 0;
+      saveItemsDb();
+    };
+
+    editGrid.appendChild(priceInp);
+    editGrid.appendChild(stockInp);
+    row.appendChild(editGrid);
+
+    const imgInp = el("input", "inp");
+    imgInp.placeholder = "URL картинки...";
+    imgInp.value = item.img || "";
+    imgInp.style.cssText = "width:100%;padding:6px;font-size:11px;margin-top:6px;margin-bottom:0";
+    imgInp.onchange = function() {
+      item.img = imgInp.value.trim();
+      saveItemsDb();
+    };
+    row.appendChild(imgInp);
+
     admList.appendChild(row);
   });
   adminModal.classList.add("open");
@@ -974,20 +1089,7 @@ function getProdMedia(p) {
     };
     return im;
   }
-  const exts = new Array(".jpg", ".png", ".webp");
-  let idx = 0;
-  const im = el("img");
-  im.src = "img/" + p.id + exts.at(0);
-  im.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:10px;display:block";
-  im.onerror = function() {
-    idx += 1;
-    if (idx < exts.length) im.src = "img/" + p.id + exts.at(idx);
-    else {
-      const parent = im.parentNode;
-      if (parent) { parent.innerHTML = ""; parent.appendChild(icon(p.cat)); }
-    }
-  };
-  return im;
+  return icon(p.cat);
 }
 
 function mkCard(p) {
