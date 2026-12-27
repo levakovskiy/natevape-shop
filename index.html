@@ -733,7 +733,7 @@ document.body.appendChild(vProf);
 const adminModal = el("div", "admin-modal");
 const admTop = el("div");
 admTop.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:16px";
-admTop.appendChild(el("div", "s-tit", "Панель администратора"));
+admTop.appendChild(el("div", "s-tit", "Управление остатками"));
 const admClose = el("button", "b-btn tap", "✕ Закрыть");
 admClose.onclick = function() { adminModal.classList.remove("open"); if (vCat.classList.contains("act")) renderProds(); };
 admTop.appendChild(admClose);
@@ -746,35 +746,6 @@ document.body.appendChild(adminModal);
 function openAdminPanel() {
   hap();
   admList.innerHTML = "";
-  
-  const addProdBtn = el("button", "btn-m tap", "+ Добавить новый товар");
-  addProdBtn.style.cssText = "width:100%;margin-bottom:14px;background:linear-gradient(180deg,#1d4ed8,#102a6e);border-color:#356fe8";
-  addProdBtn.onclick = function() {
-    hap();
-    const name = prompt("Название товара:");
-    if (!name) return;
-    const brand = prompt("Бренд:", "BJORN");
-    const cat = prompt("Категория (Жидкости, Одноразки, POD-системы, Картриджи, Испарители, Снюс):", "Жидкости");
-    const price = parseFloat(prompt("Цена (BYN):", "20.0"));
-    const stock = parseInt(prompt("Остаток на складе:", "10"));
-    const specs = prompt("Характеристики (например, 30 мл):", "30 мл");
-    const str = prompt("Крепость (например, 50 мг):", "50 мг");
-    const desc = prompt("Описание товара:", "");
-    const img = prompt("URL картинки (необязательно):", "");
-
-    if (!isNaN(price) && !isNaN(stock)) {
-      const newId = ITEMS.length ? Math.max(...ITEMS.map(i => i.id)) + 1 : 1;
-      const newItem = { id: newId, cat: cat || "Жидкости", brand: brand || "BRAND", name: name, specs: specs || "", str: str || "", price: price, stock: stock, img: img || "", desc: desc || "" };
-      ITEMS.push(newItem);
-      saveStockDb();
-      openAdminPanel();
-      msg("Товар успешно добавлен!");
-    } else {
-      msg("Ошибка: неверная цена или остаток");
-    }
-  };
-  admList.appendChild(addProdBtn);
-
   ITEMS.forEach(item => {
     const row = el("div", "admin-item");
     const inf = el("div");
