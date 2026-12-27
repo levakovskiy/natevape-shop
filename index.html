@@ -99,8 +99,8 @@
     ".age-c{width:104px;height:104px;border-radius:50%;border:1.5px solid #2563eb;background:rgba(10,22,54,.5);animation:pulse 3s infinite;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#4f86f7;margin-bottom:24px}" +
     ".s-tit{font-size:21px;font-weight:700;margin-bottom:10px;color:#f8fafc}" +
     ".s-dsc{color:#64748b;font-size:13px;line-height:1.5;max-width:300px;margin-bottom:24px}" +
-    ".btn-m{width:100%;max-width:330px;padding:15px 18px;border-radius:13px;border:1px solid #356fe8;background:linear-gradient(180deg,#1d4ed8,#102a6e);box-shadow:0 4px 20px rgba(29,78,216,.35);color:#fff;font-size:14px;font-weight:600}" +
-    ".btn-g{width:100%;max-width:330px;padding:14px 18px;border-radius:13px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#cbd5e1;font-size:14px;font-weight:600}" +
+    ".btn-m{width:100%;max-width:330px;padding:15px 18px;border-radius:13px;border:1px solid #356fe8;background:linear-gradient(180deg,#1d4ed8,#102a6e);box-shadow:0 4px 20px rgba(29,78,216,.35);color:#fff;font-size:14px;font-weight:600;cursor:pointer}" +
+    ".btn-g{width:100%;max-width:330px;padding:14px 18px;border-radius:13px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#cbd5e1;font-size:14px;font-weight:600;cursor:pointer}" +
     ".p-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:330px;margin-top:6px}" +
     ".pt-b{padding:13px 8px;border-radius:11px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#e2e8f0;font-size:12px;font-weight:600}" +
     ".fee-n{font-size:12px;color:#60a5fa;background:rgba(37,99,235,.14);border:1px solid rgba(59,130,246,.3);padding:9px;border-radius:10px;margin-bottom:10px}" +
@@ -111,7 +111,7 @@
     ".pill{font-size:11px;font-weight:600;padding:5px 11px;border-radius:20px;background:#070b17;border:1px solid rgba(37,99,235,.4);color:#60a5fa}" +
     ".srch{width:100%;padding:10px 14px;border-radius:11px;border:1px solid rgba(37,99,235,.25);background:#060913;color:#e2e8f0;font-size:13px;outline:none}" +
     ".nbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}" +
-    ".b-btn{padding:6px 12px;border-radius:9px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#60a5fa;font-size:12px;font-weight:600}" +
+    ".b-btn{padding:6px 12px;border-radius:9px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#60a5fa;font-size:12px;font-weight:600;cursor:pointer}" +
     ".srt{padding:6px 11px;border-radius:9px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#cbd5e1;font-size:11px;font-weight:600}" +
     ".srt.act{border-color:#3b82f6;color:#60a5fa;background:rgba(29,78,216,.2)}" +
     ".promo{position:relative;z-index:3;margin:12px 12px 2px;padding:16px;border-radius:16px;background:linear-gradient(135deg,rgba(29,78,216,.28),rgba(7,13,33,.94));border:1px solid rgba(59,130,246,.35)}" +
@@ -129,10 +129,10 @@
     ".fav-b.act{border-color:#3b82f6}.fav-b.act svg{stroke:#3b82f6;fill:#3b82f6}" +
     ".ibox{width:100%;height:100px;border-radius:10px;background:radial-gradient(circle,rgba(29,78,216,.18),#04060d 82%);display:flex;align-items:center;justify-content:center;margin-bottom:8px;cursor:pointer}" +
     ".ibox svg,.c-art svg{width:68px;height:68px;filter:drop-shadow(0 0 8px rgba(37,99,235,.4))}" +
-    ".add-b{background:linear-gradient(180deg,#1d4ed8,#102a6e);border:1px solid #356fe8;color:#fff;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600}" +
+    ".add-b{background:linear-gradient(180deg,#1d4ed8,#102a6e);border:1px solid #356fe8;color:#fff;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;cursor:pointer}" +
     ".add-b.disabled{background:#1e293b;border-color:#334155;color:#64748b;pointer-events:none}" +
     ".qbox{display:flex;align-items:center;gap:7px;background:#03050a;border:1px solid rgba(37,99,235,.3);border-radius:8px;padding:3px 6px;font-size:12px;font-weight:600}" +
-    ".qbtn{background:none;border:none;color:#60a5fa;font-size:16px;font-weight:700;padding:0 4px}" +
+    ".qbtn{background:none;border:none;color:#60a5fa;font-size:16px;font-weight:700;padding:0 4px;cursor:pointer}" +
     ".fdot{position:fixed;width:12px;height:12px;border-radius:50%;background:#60a5fa;box-shadow:0 0 14px #3b82f6;z-index:400;pointer-events:none;transition:left .5s ease,top .5s cubic-bezier(.55,.05,.68,.19),opacity .5s ease}" +
     ".toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-80px);background:rgba(9,16,36,.96);border:1px solid #3b82f6;color:#fff;padding:10px 18px;border-radius:24px;font-size:12px;font-weight:600;z-index:300;transition:transform .3s ease}" +
     ".toast.show{transform:translate(-50%,0)}" +
@@ -159,9 +159,7 @@
     ".sheet.open{transform:translateY(0)}" +
     ".admin-modal{position:fixed;inset:0;background:rgba(2,3,8,.95);z-index:500;display:none;flex-direction:column;padding:16px;overflow-y:auto}" +
     ".admin-modal.open{display:flex}" +
-    ".admin-item{display:flex;flex-direction:column;gap:8px;background:rgba(10,18,38,.9);border:1px solid rgba(37,99,235,.3);padding:12px;border-radius:12px;margin-bottom:8px}" +
-    ".admin-row{display:flex;align-items:center;justify-content:between;gap:8px}" +
-    ".admin-controls{display:flex;align-items:center;gap:6px}";
+    ".admin-item{display:flex;flex-direction:column;gap:8px;background:rgba(10,18,38,.9);border:1px solid rgba(37,99,235,.3);padding:12px;border-radius:12px;margin-bottom:8px}";
 
 document.head.appendChild(st);
 
@@ -649,7 +647,7 @@ vFav.appendChild(fTit);
 const fEmp = el("div", "", "Нажмите на сердечко в карточке товара, чтобы сохранить его сюда");
 fEmp.style.cssText = "text-align:center;color:#64748b;padding:50px 10px;font-size:13px";
 vFav.appendChild(fEmp);
-const fGrid = el("div", "grid");
+const fGrid = el("grid");
 fGrid.style.padding = "0";
 vFav.appendChild(fGrid);
 document.body.appendChild(vFav);
@@ -753,7 +751,7 @@ document.body.appendChild(adminModal);
 
 function openAddProductForm() {
   hap();
-  const formModal = el("div", "admin-modal");
+  const formModal = el("div", "admin-modal open");
   formModal.style.zIndex = "600";
   
   const top = el("div");
@@ -778,7 +776,7 @@ function openAddProductForm() {
   nameInp.placeholder = "Название (например: Blue Razz)...";
 
   const specsInp = el("input", "inp");
-  specsInp.placeholder = "Характеристики (например: 30 мл / 1500 затяжек)...";
+  specsInp.placeholder = "Характеристики (например: 30 мл)...";
 
   const strInp = el("input", "inp");
   strInp.placeholder = "Крепость (например: 50 мг или пусто)...";
