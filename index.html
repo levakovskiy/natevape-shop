@@ -48,16 +48,13 @@
     { id: 29, cat: "Снюс", brand: "Siberia", name: "White Dry", specs: "16 г", str: "43 мг", price: 22.0, stock: 9, img: "", desc: "Классические белые порционные пакетики с мятой." }
   );
 
-  // Загрузка и синхронизация базы товаров с localStorage
   function loadItems() {
     try {
       const saved = localStorage.getItem("nv_stock_db");
       if (saved) {
         const stockMap = JSON.parse(saved);
         return BASE_ITEMS.map(item => {
-          if (stockMap[item.id] !== undefined) {
-            item.stock = Number(stockMap[item.id]);
-          }
+          if (stockMap[item.id] !== undefined) item.stock = Number(stockMap[item.id]);
           return item;
         });
       }
@@ -76,8 +73,8 @@
   const st = document.createElement("style");
   st.textContent = "*{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',sans-serif;-webkit-tap-highlight-color:transparent}" +
     "body{background:#020308;color:#e2e8f0;padding-bottom:85px;min-height:100vh;overflow-x:hidden;position:relative}" +
-   ".amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:radial-gradient(circle at 50% 0%,#0f296e 0%,#060d24 45%,#02040a 100%)}" +
-".bg-art{position:absolute;inset:0;width:100%;height:100%;opacity:0.45}" +
+    ".amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:radial-gradient(circle at 50% 0%,#0f296e 0%,#060d24 45%,#02040a 100%)}" +
+    ".bg-art{position:absolute;inset:0;width:100%;height:100%;opacity:0.45}" +
     ".orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.24;animation:orbF 12s infinite alternate ease-in-out}" +
     ".o1{width:260px;height:260px;background:#1d4ed8;top:-60px;left:-50px}" +
     ".o2{width:300px;height:300px;background:#1e3a8a;bottom:8%;right:-80px;animation-delay:-4s}" +
@@ -141,10 +138,11 @@
     ".ttabs{display:flex;gap:8px;margin-bottom:12px}" +
     ".ttab{flex:1;padding:11px 8px;border-radius:10px;border:1px solid rgba(37,99,235,.25);background:#060913;color:#94a3b8;font-size:12px;font-weight:600}" +
     ".ttab.act{background:linear-gradient(180deg,#1d4ed8,#102a6e);border-color:#356fe8;color:#fff}" +
+    ".bonus-box{background:linear-gradient(135deg,rgba(29,78,216,.28),rgba(7,13,33,.94));border:1px solid rgba(59,130,246,.4);border-radius:14px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}" +
+    ".bonus-val{font-size:16px;font-weight:800;color:#60a5fa}" +
+    ".bonus-toggle{display:flex;align-items:center;gap:8px;background:rgba(6,9,19,.9);border:1px solid rgba(37,99,235,.3);padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:13px;font-weight:600}" +
     ".club{background:linear-gradient(135deg,rgba(29,78,216,.32),rgba(6,11,26,.96));border:1px solid rgba(59,130,246,.42);border-radius:18px;padding:16px;margin-bottom:12px}" +
     ".club img{width:44px!important;height:44px!important;border-radius:50%!important;object-fit:cover!important;display:block!important}" +
-    ".ptrack{width:100%;height:6px;border-radius:4px;background:rgba(15,23,42,.9);overflow:hidden;margin:8px 0 12px}" +
-    ".pfill{height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .4s ease}" +
     ".rep-b{margin-top:9px;padding:6px 12px;border-radius:8px;border:1px solid rgba(59,130,246,.4);background:rgba(29,78,216,.22);color:#93c5fd;font-size:11px;font-weight:600}" +
     ".sback{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:150;display:none}" +
     ".sheet{position:fixed;left:0;right:0;bottom:0;background:#060a16;border-top:1px solid rgba(59,130,246,.45);border-radius:22px 22px 0 0;padding:18px 18px 28px;z-index:160;transform:translateY(100%);transition:transform .3s ease}" +
@@ -310,9 +308,7 @@ let isTgLinked = cid.startsWith("TG-");
 let uName = "Гость NateVape", uAv = "NV", uPhoto = "";
 
 function getTgUser() {
-  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-    return tg.initDataUnsafe.user;
-  }
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) return tg.initDataUnsafe.user;
   try {
     const hash = window.location.hash.slice(1);
     const params = new URLSearchParams(hash);
@@ -348,6 +344,11 @@ function syncTgUser() {
 syncTgUser();
 
 const isAdmin = (cid === "TG-" + ADMIN_ID);
+let useBonus = false;
+
+function getBonusKey() { return "nv_bonus_" + cid; }
+function getBonusBalance() { return Number(localStorage.getItem(getBonusKey()) || "0"); }
+function setBonusBalance(val) { localStorage.setItem(getBonusKey(), Math.max(0, val).toFixed(2)); }
 
 function hap(type) {
   try {
@@ -359,9 +360,7 @@ function hap(type) {
 }
 
 function onUserTap(e) {
-  if (e.target && e.target.closest(".tap, .nitem, .ibox, button")) {
-    hap("medium");
-  }
+  if (e.target && e.target.closest(".tap, .nitem, .ibox, button")) hap("medium");
 }
 document.addEventListener("touchstart", onUserTap, { passive: true });
 document.addEventListener("click", onUserTap);
@@ -583,6 +582,21 @@ const cItems = el("div");
 cItems.style.marginBottom = "14px";
 cBox.appendChild(cItems);
 
+const bonusToggle = el("div", "bonus-toggle tap");
+const bChk = el("input");
+bChk.type = "checkbox";
+bChk.style.cssText = "width:16px;height:16px;accent-color:#2563eb;cursor:pointer";
+const bLbl = el("span");
+bonusToggle.appendChild(bChk);
+bonusToggle.appendChild(bLbl);
+bonusToggle.onclick = function(e) {
+  if (e.target !== bChk) bChk.checked = !bChk.checked;
+  useBonus = bChk.checked;
+  hap();
+  renderCart();
+};
+cBox.appendChild(bonusToggle);
+
 const mCard = el("div", "icard");
 mCard.style.cssText = "display:flex;justify-content:space-between;align-items:center";
 const mInf = el("div");
@@ -664,31 +678,16 @@ cTop.appendChild(uRow);
 cTop.appendChild(idB);
 club.appendChild(cTop);
 
-const lRow = el("div");
-lRow.style.cssText = "display:flex;justify-content:space-between;font-size:12px;font-weight:700";
-const lName = el("span", "", "Статус: Новичок");
-lName.style.color = "#60a5fa";
-const lHint = el("span", "", "До Проверенного: 3 заказа");
-lHint.style.cssText = "font-size:11px;color:#94a3b8;font-weight:500";
-lRow.appendChild(lName);
-lRow.appendChild(lHint);
-club.appendChild(lRow);
-
-const pTrk = el("div", "ptrack");
-const pFill = el("div", "pfill");
-pFill.style.width = "12%";
-pTrk.appendChild(pFill);
-club.appendChild(pTrk);
-
-const cFoot = el("div");
-cFoot.style.cssText = "display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(59,130,246,.2);font-size:12px;font-weight:600";
-const tCnt = el("span", "", "Всего заказов: 0");
-const cLbl = el("span", "", "NateVape Club");
-cLbl.style.color = "#60a5fa";
-cFoot.appendChild(tCnt);
-cFoot.appendChild(cLbl);
-club.appendChild(cFoot);
-vProf.appendChild(club);
+const bonusCard = el("div", "bonus-box");
+const bText = el("div");
+bText.innerHTML = `<div style="font-size:12px;color:#94a3b8">Ваш бонусный баланс</div>`;
+const bVal = el("div", "bonus-val", "0.00 BYN");
+bText.appendChild(bVal);
+const bInfo = el("div", "", "+3% с заказов");
+bInfo.style.cssText = "font-size:11px;color:#60a5fa;background:rgba(37,99,235,.15);border:1px solid rgba(59,130,246,.3);padding:6px 10px;border-radius:10px";
+bonusCard.appendChild(bText);
+bonusCard.appendChild(bInfo);
+vProf.appendChild(bonusCard);
 
 if (isAdmin) {
   const adminBtn = el("button", "btn-m tap", "⚙️ Панель администратора");
@@ -715,7 +714,6 @@ const hList = el("div");
 vProf.appendChild(hList);
 document.body.appendChild(vProf);
 
-// Админ-панель модальное окно
 const adminModal = el("div", "admin-modal");
 const admTop = el("div");
 admTop.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:16px";
@@ -745,16 +743,8 @@ function openAdminPanel() {
     inp.value = item.stock;
     const plus = el("button", "b-btn tap", "+");
 
-    minus.onclick = function() {
-      if (item.stock > 0) item.stock--;
-      inp.value = item.stock;
-      saveStockDb();
-    };
-    plus.onclick = function() {
-      item.stock++;
-      inp.value = item.stock;
-      saveStockDb();
-    };
+    minus.onclick = function() { if (item.stock > 0) item.stock--; inp.value = item.stock; saveStockDb(); };
+    plus.onclick = function() { item.stock++; inp.value = item.stock; saveStockDb(); };
     inp.onchange = function() {
       let val = parseInt(inp.value);
       item.stock = isNaN(val) || val < 0 ? 0 : val;
@@ -960,11 +950,8 @@ function mkCard(p) {
   const q = cart[p.id] || 0, isF = favs.includes(p.id), isOut = (p.stock <= 0);
   const card = el("div", "card" + (isOut ? " out" : ""));
   
-  if (isOut) {
-    card.appendChild(el("div", "out-b", "Нет в наличии"));
-  } else if (p.str) {
-    card.appendChild(el("div", "str-b", p.str));
-  }
+  if (isOut) card.appendChild(el("div", "out-b", "Нет в наличии"));
+  else if (p.str) card.appendChild(el("div", "str-b", p.str));
 
   const fb = el("button", "fav-b tap" + (isF ? " act" : ""));
   fb.appendChild(heart());
@@ -1043,7 +1030,6 @@ function renderProds() {
   const q = srch.value.toLowerCase().trim();
   const flt = ITEMS.filter(function(p) { return (!curCat || p.cat === curCat) && (curBrand === "Все" || p.brand === curBrand) && (p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)); });
   
-  // Сортировка: сначала в наличии, отсутствующие — в конец, затем по цене или по умолчанию
   flt.sort(function(a, b) {
     if (a.stock <= 0 && b.stock > 0) return 1;
     if (a.stock > 0 && b.stock <= 0) return -1;
@@ -1117,61 +1103,85 @@ function renderCart() {
     row.appendChild(qb);
     cItems.appendChild(row);
   });
-  const tot = sum + (method === "Доставка" ? FEE : 0);
+
+  const deliveryFee = (method === "Доставка" ? FEE : 0);
+  const rawTotal = sum + deliveryFee;
+  const balance = getBonusBalance();
+
+  let discount = 0;
+  if (useBonus && balance > 0) {
+    discount = Math.min(rawTotal, balance);
+  }
+
+  const finalTot = Math.max(0, rawTotal - discount);
+
+  bChk.checked = useBonus;
+  bLbl.textContent = balance > 0 ? `Списать бонусы (${balance.toFixed(2)} BYN)` : "Нет доступных бонусов";
+  bonusToggle.style.display = ent.length ? "flex" : "none";
+
   cEmp.style.display = ent.length ? "none" : "block";
   cBox.style.display = ent.length ? "block" : "none";
-  subBtn.textContent = "Оформить заказ (" + tot.toFixed(2) + " BYN)";
+  subBtn.textContent = "Оформить заказ (" + finalTot.toFixed(2) + " BYN" + (discount > 0 ? " с учетом бонусов" : "") + ")";
   updMode();
 }
 
 function submitOrder() {
   hap();
+  let sum = 0;
+  Object.entries(cart).forEach(function(pr) {
+    const p = ITEMS.find(function(x) { return x.id == pr.at(0); });
+    sum += p.price * pr.at(1);
+  });
+
+  const deliveryFee = (method === "Доставка" ? FEE : 0);
+  const rawTotal = sum + deliveryFee;
+  const balance = getBonusBalance();
+
+  let discount = 0;
+  if (useBonus && balance > 0) {
+    discount = Math.min(rawTotal, balance);
+    setBonusBalance(balance - discount);
+  }
+
+  // Начисляем 3% от суммы товаров на бонусный баланс
+  const earnedBonus = sum * 0.03;
+  setBonusBalance(getBonusBalance() + earnedBonus);
+
+  const finalTot = Math.max(0, rawTotal - discount);
   const cm = comm.value.trim();
   const pl = method === "Самовывоз" ? "Точка: " + point : "Адрес: " + address + " (доставка 3 BYN)";
   const det = "ID #" + cid + " | " + pl + " | Время: " + oTime + (cm ? " | Комментарий: " + cm : "");
   const its = new Array(), nms = new Array(), raw = {};
-  let sum = 0;
-  
+
   Object.entries(cart).forEach(function(pr) {
     const id = pr.at(0), q = pr.at(1);
     const p = ITEMS.find(function(x) { return x.id == id; });
     its.push({ name: p.brand + " " + p.name, qty: q, price: p.price });
     nms.push(p.brand + " " + p.name + " ×" + q);
     raw[id] = q;
-    sum += p.price * q;
   });
 
-  const tot = sum + (method === "Доставка" ? FEE : 0);
-  const cntKey = "nv_cnt_" + cid;
   const ordKey = "nv_ord_" + cid;
-  const cnt = Number(localStorage.getItem(cntKey) || "0") + 1;
-  localStorage.setItem(cntKey, String(cnt));
   const hs = safeArray(ordKey);
-  hs.unshift({ date: new Date().toLocaleDateString(), total: tot.toFixed(2), type: method, place: method === "Самовывоз" ? point : address, time: oTime, items: nms.join(", "), raw: raw });
+  hs.unshift({ date: new Date().toLocaleDateString(), total: finalTot.toFixed(2), type: method, place: method === "Самовывоз" ? point : address, time: oTime, items: nms.join(", "), raw: raw });
   localStorage.setItem(ordKey, JSON.stringify(hs.slice(0, 6)));
 
-  if (tg && tg.sendData) tg.sendData(JSON.stringify({ method: method, address: det, items: its, total: tot }));
-  else { msg("Заказ успешно оформлен!"); cart = {}; comm.value = ""; updBdg(); renderCart(); }
+  if (tg && tg.sendData) tg.sendData(JSON.stringify({ method: method, address: det, items: its, total: finalTot }));
+  else { msg("Заказ успешно оформлен! Начислено бонусов: +" + earnedBonus.toFixed(2)); }
+
+  cart = {};
+  comm.value = "";
+  useBonus = false;
+  updBdg();
+  renderCart();
 }
 
 function renderHist() {
   syncTgUser();
   un.textContent = uName;
   idB.textContent = isTgLinked ? ("ID: " + cid.replace("TG-", "")) : ("Гость #" + cid.replace("G-", ""));
-  const cnt = Number(localStorage.getItem("nv_cnt_" + cid) || "0");
-  if (cnt >= 10) {
-    lName.textContent = "Статус: Постоянный гость";
-    lHint.textContent = "Максимальный уровень";
-    pFill.style.width = "100%";
-  } else if (cnt >= 3) {
-    lName.textContent = "Статус: Проверенный";
-    lHint.textContent = "До Постоянного: " + (10 - cnt) + " зак.";
-    pFill.style.width = Math.round(cnt / 10 * 100) + "%";
-  } else {
-    lName.textContent = "Статус: Новичок";
-    lHint.textContent = "До Проверенного: " + (3 - cnt) + " зак.";
-    pFill.style.width = Math.max(12, Math.round(cnt / 3 * 100)) + "%";
-  }
+  bVal.textContent = getBonusBalance().toFixed(2) + " BYN";
+
   const hs = safeArray("nv_ord_" + cid);
   hList.innerHTML = "";
   if (!hs.length) { hList.appendChild(el("div", "icard", "У вас пока нет оформленных заказов")); return; }
