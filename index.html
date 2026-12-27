@@ -80,6 +80,15 @@
   const st = document.createElement("style");
   st.textContent = "*{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',sans-serif;-webkit-tap-highlight-color:transparent}" +
     "body{background:#020308;color:#e2e8f0;padding-bottom:85px;min-height:100vh;overflow-x:hidden;position:relative}" +
+    /* Стили минималистичного сплэш-экрана */
+    ".splash-screen{position:fixed;inset:0;background:#020308;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s ease,visibility .4s ease}" +
+    ".splash-screen.fade-out{opacity:0;visibility:hidden}" +
+    ".splash-logo{font-size:26px;font-weight:800;color:#f8fafc;letter-spacing:1px;margin-bottom:20px;text-align:center}" +
+    ".splash-logo span{color:#3b82f6;text-shadow:0 0 16px rgba(59,130,246,.6)}" +
+    ".splash-loader{width:120px;height:2px;background:rgba(37,99,235,.2);border-radius:2px;overflow:hidden;position:relative}" +
+    ".splash-bar{position:absolute;top:0;left:0;bottom:0;width:40%;background:#3b82f6;box-shadow:0 0 10px #3b82f6;border-radius:2px;animation:sLoad 1s infinite ease-in-out}" +
+    "@keyframes sLoad{0%{left:-40%}100%{left:100%}}" +
+    
     ".amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:radial-gradient(circle at 50% 0%,#0f296e 0%,#060d24 45%,#02040a 100%)}" +
     ".bg-art{position:absolute;inset:0;width:100%;height:100%;opacity:0.45}" +
     ".orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.24;animation:orbF 12s infinite alternate ease-in-out}" +
@@ -168,6 +177,20 @@
     ".select-inp{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(37,99,235,.3);background:#060913;color:#e2e8f0;margin-bottom:10px;font-size:13px;outline:none}";
 
 document.head.appendChild(st);
+
+// Создание элемента минималистичного экрана загрузки
+const splashScr = document.createElement("div");
+splashScr.className = "splash-screen";
+splashScr.innerHTML = '<div class="splash-logo">Nate<span>Vape</span></div><div class="splash-loader"><div class="splash-bar"></div></div>';
+document.body.appendChild(splashScr);
+
+// Плавное скрытие сплэш-скрина после инициализации
+window.addEventListener("load", function() {
+  setTimeout(function() {
+    splashScr.classList.add("fade-out");
+    setTimeout(function() { splashScr.remove(); }, 400);
+  }, 600);
+});
 
 function el(t, c, txt) {
   const n = document.createElement(t);
